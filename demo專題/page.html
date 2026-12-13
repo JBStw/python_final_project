@@ -1,0 +1,405 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>訊息分流台</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@picocss/pico@2.0.6/css/pico.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&display=swap">
+<style>
+/* Pico 之上的少量樣式：灰階底色、單一強調色、三級狀態色 */
+:root{--pico-font-family:"Noto Sans TC",system-ui,-apple-system,"PingFang TC","Microsoft JhengHei",sans-serif;
+  --pico-font-size:16px;--pico-line-height:1.75;
+  --pico-background-color:#f5f5f5;--pico-card-background-color:#fff;--pico-card-sectioning-background-color:#f5f5f5;--pico-muted-border-color:#e2e2e2;
+  --pico-primary:#1d4ed8;--pico-primary-background:#1d4ed8;--pico-primary-hover-background:#1e40af;--pico-primary-underline:#1d4ed855;
+  --urgent:#c2271a;--urgent-bg:#fbe9e7;--normal:#966000;--normal-bg:#f9efd6;--low:#5c5c5c;--low-bg:#ebebeb}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){
+  --pico-background-color:#121212;--pico-card-background-color:#1c1c1c;--pico-card-sectioning-background-color:#171717;--pico-muted-border-color:#2e2e2e;
+  --pico-primary:#8ab4ff;--pico-primary-background:#3b6fe0;--pico-primary-hover-background:#4d7ee8;--pico-primary-underline:#8ab4ff55;
+  --urgent:#ff8f82;--urgent-bg:#3a1f1c;--normal:#f0b95c;--normal-bg:#33280f;--low:#a8a8a8;--low-bg:#262626}}
+:root[data-theme=dark]{--pico-background-color:#121212;--pico-card-background-color:#1c1c1c;--pico-card-sectioning-background-color:#171717;--pico-muted-border-color:#2e2e2e;
+  --pico-primary:#8ab4ff;--pico-primary-background:#3b6fe0;--pico-primary-hover-background:#4d7ee8;--pico-primary-underline:#8ab4ff55;
+  --urgent:#ff8f82;--urgent-bg:#3a1f1c;--normal:#f0b95c;--normal-bg:#33280f;--low:#a8a8a8;--low-bg:#262626}
+body{background:var(--pico-background-color)}
+.container{max-width:920px}
+header.bar{border-bottom:1px solid var(--pico-muted-border-color);background:var(--pico-card-background-color);position:sticky;top:0;z-index:5}
+header.bar .container{display:flex;flex-wrap:wrap;align-items:center;gap:4px 28px;padding-block:6px}
+header.bar strong{font-size:1.05rem;white-space:nowrap}
+nav.tabs{display:flex;justify-content:flex-start;gap:2px;flex-wrap:wrap;flex:1;margin:0;padding:0}
+nav.tabs a{padding:10px 12px;color:var(--pico-muted-color);text-decoration:none;border-bottom:2px solid transparent;min-height:44px;display:inline-flex;align-items:center}
+nav.tabs a[aria-current=page]{color:var(--pico-color);border-bottom-color:var(--pico-primary);font-weight:500}
+#theme{width:44px;height:44px;margin:0;padding:0;background:none;border:0;color:var(--pico-muted-color);display:grid;place-items:center}
+#theme svg{width:20px;height:20px}
+section.tab{display:none;padding-block:28px 56px}
+section.tab.on{display:block}
+h2{font-size:1.25rem;margin:0 0 4px}h3{font-size:1.05rem;margin:28px 0 8px}
+.sub,.note{color:var(--pico-muted-color);font-size:.875rem;margin:0}
+article{margin:0 0 16px;padding:20px;border:1px solid var(--pico-muted-border-color);box-shadow:none;border-radius:8px}
+.counts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:14px 0}
+.count{border-radius:8px;padding:10px 14px;display:flex;flex-direction:column}
+.count b{font-size:1.9rem;line-height:1.2;font-variant-numeric:tabular-nums}
+.count span{font-size:.875rem}
+.c-urgent{background:var(--urgent-bg);color:var(--urgent)}.c-normal{background:var(--normal-bg);color:var(--normal)}.c-low{background:var(--low-bg);color:var(--low)}
+.tag{display:inline-block;border-radius:99px;padding:0 10px;font-size:.75rem;line-height:22px;font-weight:500;white-space:nowrap}
+.tag.plain{background:var(--low-bg);color:var(--low)}
+.toolbar{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between;margin-bottom:16px}
+.toolbar>*{margin:0}
+.seg{display:inline-flex;border:1px solid var(--pico-muted-border-color);border-radius:8px;overflow:hidden}
+.seg button{margin:0;border:0;border-radius:0;background:none;color:var(--pico-color);padding:8px 16px;min-height:44px}
+.seg button[aria-pressed=true]{background:var(--pico-primary-background);color:#fff}
+details.sec{border:1px solid var(--pico-muted-border-color);background:var(--pico-card-background-color);border-radius:8px;margin-bottom:12px;overflow:hidden}
+details.sec>summary{padding:12px 16px;display:flex;gap:10px;align-items:center;font-weight:700;margin:0;min-height:48px}
+details.sec>summary::after{margin-left:auto}
+.item{border-top:1px solid var(--pico-muted-border-color);padding:12px 16px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 14px;align-items:start}
+.item.fixed{background:var(--pico-card-sectioning-background-color)}
+.item .who{font-weight:500;font-size:.9rem}
+.item .msg{overflow-wrap:anywhere;line-height:1.6}
+.item .why{color:var(--pico-muted-color);font-size:.8rem;display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center}
+.item select{margin:0;width:auto;min-width:8.5em;font-size:.875rem;padding:6px 32px 6px 10px;height:44px}
+button.more{width:100%;margin:0;border:0;border-top:1px solid var(--pico-muted-border-color);border-radius:0;background:none;color:var(--pico-primary);min-height:44px}
+button,[role=button]{min-height:44px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.row>*{margin:0}
+.samples{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 16px}
+.samples button{margin:0;padding:6px 12px;font-size:.875rem;background:none;color:var(--pico-color);border:1px solid var(--pico-muted-border-color)}
+.bar-row{display:grid;grid-template-columns:5.5em minmax(0,1fr) 3.5em;gap:10px;align-items:center;margin:8px 0;font-size:.9rem}
+.track{height:14px;background:var(--pico-card-sectioning-background-color);border-radius:7px;overflow:hidden;border:1px solid var(--pico-muted-border-color)}
+.fill{height:100%;transition:width .3s}
+@media (prefers-reduced-motion:reduce){.fill{transition:none}}
+.f-urgent{background:var(--urgent)}.f-normal{background:var(--normal)}.f-low{background:var(--low)}
+.verdict{font-size:1.1rem;margin:0 0 12px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:20px}
+.scroll{overflow-x:auto}
+table{font-size:.9rem;margin:0}
+table.w{min-width:520px}td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+.cm td,.cm th{text-align:center;padding:8px}
+.cm td.diag{font-weight:700}
+.kv{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:8px 0 0}
+.kv div b{display:block;font-size:1.5rem;line-height:1.3;font-variant-numeric:tabular-nums}
+.kv div span{color:var(--pico-muted-color);font-size:.85rem}
+svg.loss{width:100%;height:auto;max-width:560px;display:block}
+svg.loss text{fill:var(--pico-muted-color);font-size:11px;font-family:inherit}
+svg.loss .ax{stroke:var(--pico-muted-border-color)}
+svg.loss .ln{stroke:var(--pico-primary);fill:none;stroke-width:2}
+svg.loss .pt{fill:var(--pico-primary)}
+.err{padding:12px 16px;border:1px solid var(--normal);color:var(--normal);background:var(--normal-bg);border-radius:8px}
+.limits li{margin-bottom:4px}
+pre#out{max-height:200px;overflow:auto;font-size:.8rem}
+.setgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:0 24px}
+textarea{min-height:5.5rem}
+footer.container{color:var(--pico-muted-color);font-size:.8rem;padding-bottom:40px}
+@media (max-width:560px){nav.tabs{flex-basis:100%;justify-content:space-between}.item{grid-template-columns:minmax(0,1fr)}.item select{width:100%}}
+@media print{header.bar{display:none}}
+</style>
+</head>
+<body>
+<header class="bar"><div class="container">
+  <button id="theme" aria-label="切換亮暗色" title="切換亮暗色"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></button>
+  <strong>訊息分流台</strong>
+  <nav class="tabs" aria-label="分頁">
+    <a href="#triage">分流</a><a href="#try">試一則</a><a href="#results">資料與結果</a><a href="#settings">設定</a>
+  </nav>
+</div></header>
+
+<main class="container">
+<!-- 1 分流 -->
+<section class="tab" id="triage">
+  <div class="toolbar">
+    <div><h2>分流</h2><p class="sub">把一天的訊息分成「需處理／晚點處理／參考」。</p></div>
+    <label class="row" style="font-size:.875rem">載入 CSV <input type="file" id="file" accept=".csv" style="margin:0"></label>
+  </div>
+  <div class="toolbar">
+    <div class="seg" role="group" aria-label="分流方式">
+      <button id="m-bert" aria-pressed="true">BERT</button><button id="m-rule" aria-pressed="false">規則版</button>
+    </div>
+    <button id="run" class="secondary outline">重新產生摘要</button>
+  </div>
+  <article aria-live="polite">
+    <strong>今日摘要</strong>
+    <div class="counts">
+      <div class="count c-urgent"><b id="n-urgent">0</b><span>需處理</span></div>
+      <div class="count c-normal"><b id="n-normal">0</b><span>晚點處理</span></div>
+      <div class="count c-low"><b id="n-low">0</b><span>參考</span></div>
+    </div>
+    <p id="digest" style="white-space:pre-wrap;margin:0"></p>
+    <p class="note" id="acc" style="margin-top:10px"></p>
+  </article>
+  <div id="lists"></div>
+  <article>
+    <strong>標錯了的修正</strong>
+    <p class="note">在任一則訊息右邊改分級，修正會記在這裡。正式版會拿它重新訓練模型。</p>
+    <div class="row" style="margin-top:10px"><span id="fixn">0 筆修正</span><button id="copy" class="secondary outline">複製修正 CSV</button></div>
+    <pre id="out" hidden></pre>
+  </article>
+</section>
+
+<!-- 2 試一則 -->
+<section class="tab" id="try">
+  <h2>試一則</h2>
+  <p class="sub" style="margin-bottom:16px">輸入一則訊息，BERT 即時判斷它屬於哪一級。</p>
+  <p class="note" style="margin-bottom:6px">範例</p>
+  <div class="samples" id="samples"></div>
+  <article>
+    <label>寄件人（選填，空白視為「未知」）<input id="t-sender" placeholder="例如：媽媽"></label>
+    <label>訊息<textarea id="t-text" placeholder="貼上或輸入一則訊息"></textarea></label>
+    <button id="t-go">判斷</button>
+  </article>
+  <article id="t-out" hidden aria-live="polite"></article>
+</section>
+
+<!-- 3 資料與結果 -->
+<section class="tab" id="results">
+  <h2>資料與結果</h2>
+  <p class="sub">全部數字來自 results.json 與 preds.json。</p>
+  <div id="res-body"><p class="note" style="margin-top:16px">載入中…</p></div>
+</section>
+
+<!-- 4 設定 -->
+<section class="tab" id="settings">
+  <h2>設定</h2>
+  <p class="sub" style="margin-bottom:16px">規則版使用以下設定，調整後分流頁會立刻重算。</p>
+  <article>
+    <div class="setgrid">
+      <label>重要聯絡人（逗號分隔，他們的訊息 +1）<textarea id="vip"></textarea></label>
+      <label>急件關鍵字（每個 +3 分）<textarea id="kw-u"></textarea></label>
+      <label>待辦關鍵字（每個 +1 分）<textarea id="kw-n"></textarea></label>
+      <label>廣告關鍵字（每個 −2 分，壓低偽裝成急件的廣告）<textarea id="kw-l"></textarea></label>
+    </div>
+    <label>敏感度：<b id="sens-t"></b>
+      <input type="range" id="sens" min="1" max="5" step="1" value="3">
+      <span class="note">左：只抓最確定的。右：寧可多標重要。</span>
+    </label>
+    <label>每日摘要時間<input type="time" id="time" value="21:00" style="max-width:10em">
+      <span class="note">此網頁版只是示意，不會自動執行。正式版由 Python 排程每天跑。</span>
+    </label>
+  </article>
+</section>
+</main>
+
+<script type="application/json" id="data">__DATA__</script>
+<script>
+const LV={urgent:"需處理",normal:"晚點處理",low:"參考"}, KEYS=["urgent","normal","low"];
+const DEF={vip:"媽媽, 爸爸, 姊姊, 主管, 老師, 房東",
+ u:"緊急,急診,救護車,馬上,趕快,立刻,現在,今天內,截止,死線,deadline,最後一天,漏水,瓦斯,異常,盜刷,扣款,回電,在樓下,出事,快點,速回,今晚,明天交",
+ n:"開會,討論,進度,幫忙,請,報名,繳費,提醒,吃飯,想問,麻煩,確認,下週,週末,看一下,回覆",
+ l:"優惠,折扣,促銷,限時,抽獎,中獎,點擊,領取,貼圖,哈哈,推薦,活動,免費,續約,訂閱,宣導,廣告"};
+const TU=[5,4,3,2.5,2], TN=[2,1.5,1,0.5,0.5];
+const SENS=["很保守","偏保守","標準","偏積極","很積極"];
+const SAMPLES=[["","阿嬤送急診了你快來"],["組長阿凱","報告今晚11點前一定要上傳，不然扣分"],["同事","下週一開會，幫忙看一下簡報進度"],["蝦皮優惠","限時折扣！點擊領取免費優惠券，抽獎送好禮"],["","那個，伺服器好像怪怪的"]];
+const $=id=>document.getElementById(id);
+const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+const pct=v=>(v*100).toFixed(1)+"%";
+let rows=JSON.parse($("data").textContent).map((r,i)=>({...r,i,split:"",probs:null,bpred:null}));
+let mode="bert", hasBert=false, R=null;
+const fixes=new Map(), open={urgent:true,normal:true,low:false}, shown={urgent:5,normal:5,low:20};
+
+/* ---- 分頁 ---- */
+function route(){
+  const h=["triage","try","results","settings"].includes(location.hash.slice(1))?location.hash.slice(1):"triage";
+  document.querySelectorAll("section.tab").forEach(s=>s.classList.toggle("on",s.id===h));
+  document.querySelectorAll("nav.tabs a").forEach(a=>a.toggleAttribute("aria-current",a.hash==="#"+h)||0);
+  document.querySelectorAll("nav.tabs a").forEach(a=>{if(a.hash==="#"+h)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current")});
+}
+addEventListener("hashchange",()=>{route();scrollTo(0,0)});
+$("theme").onclick=()=>{const d=document.documentElement,dark=(d.dataset.theme||(matchMedia("(prefers-color-scheme:dark)").matches?"dark":"light"))==="dark";
+  d.dataset.theme=dark?"light":"dark";try{localStorage.theme=d.dataset.theme}catch(e){}};
+try{if(localStorage.theme)document.documentElement.dataset.theme=localStorage.theme}catch(e){}
+
+/* ---- 規則版（原邏輯不動） ---- */
+const list=s=>s.split(/[,，、\n]/).map(x=>x.trim().toLowerCase()).filter(Boolean);
+function cfg(){return{vip:list($("vip").value),u:list($("kw-u").value),n:list($("kw-n").value),l:list($("kw-l").value),s:+$("sens").value-1}}
+function score(r,c){
+  const t=r.message.toLowerCase(), why=[]; let s=0;
+  c.u.forEach(k=>{if(t.includes(k)){s+=3;why.push("+3 "+k)}});
+  c.n.forEach(k=>{if(t.includes(k)){s+=1;why.push("+1 "+k)}});
+  c.l.forEach(k=>{if(t.includes(k)){s-=2;why.push("−2 "+k)}});
+  if(c.vip.some(v=>r.sender.toLowerCase().includes(v))){s+=1;why.push("+1 重要聯絡人")}
+  return{s,why};
+}
+function classify(){
+  const c=cfg(), useB=mode==="bert"&&hasBert;
+  rows.forEach(r=>{
+    const {s,why}=score(r,c);
+    r.rpred=s>=TU[c.s]?"urgent":s>=TN[c.s]?"normal":"low";
+    r.score=s; r.why=why.join("、")||"無命中";
+    r.pred=useB&&r.bpred?r.bpred:r.rpred;
+    r.conf=useB&&r.probs?r.probs[r.bpred]:null;
+    r.final=fixes.get(r.i)||r.pred;
+  });
+}
+
+/* ---- 分流頁 ---- */
+function render(){
+  classify();
+  const useB=mode==="bert"&&hasBert;
+  $("m-bert").setAttribute("aria-pressed",mode==="bert");$("m-rule").setAttribute("aria-pressed",mode==="rule");
+  const g={urgent:[],normal:[],low:[]};
+  rows.forEach(r=>g[r.final].push(r));
+  KEYS.forEach(k=>{g[k].sort((a,b)=>useB?(b.probs?.[k]||0)-(a.probs?.[k]||0):b.score-a.score);$("n-"+k).textContent=g[k].length});
+  const by={};g.urgent.forEach(r=>by[r.sender]=(by[r.sender]||0)+1);
+  const who=Object.entries(by).sort((a,b)=>b[1]-a[1]).slice(0,5).map(([k,v])=>k+"（"+v+"）").join("、");
+  $("digest").textContent=`共 ${rows.length} 則（${useB?"BERT":"規則版"}）。`+(g.urgent.length?`需處理 ${g.urgent.length} 則，主要來自：${who}。`:"沒有需要馬上處理的訊息。")
+    +(g.urgent[0]?`\n最優先：${g.urgent[0].sender}「${g.urgent[0].message.slice(0,40)}${g.urgent[0].message.length>40?"…":""}」`:"")
+    +`\n晚點處理 ${g.normal.length} 則，參考 ${g.low.length} 則。`;
+  // 準確率只算測試集
+  const te=rows.filter(r=>r.split==="test"&&LV[r.label]);
+  let a="";
+  if(te.length){
+    const ok=te.filter(r=>r.pred===r.label).length;
+    a=`${useB?"BERT":"規則版"}在測試集 ${te.length} 筆的準確率：${ok}/${te.length}（${pct(ok/te.length)}）。訓練集的 ${rows.filter(r=>r.split==="train").length} 筆模型已看過答案，不能算成績，所以不列入。`;
+  }else if(!hasBert){
+    const lab=rows.filter(r=>LV[r.label]);
+    if(lab.length){const ok=lab.filter(r=>r.pred===r.label).length;a=`規則版與資料標籤相符：${ok}/${lab.length}（${pct(ok/lab.length)}）。（尚無訓練／測試切分，僅供參考）`}
+  }
+  $("acc").textContent=a;
+  const box=$("lists");box.textContent="";
+  KEYS.forEach(k=>{
+    const d=el("details","sec");d.open=open[k];
+    d.addEventListener("toggle",()=>open[k]=d.open);
+    const s=el("summary");
+    s.append(el("span","",LV[k]),el("span","tag c-"+k,g[k].length+" 則"));d.append(s);
+    g[k].slice(0,shown[k]).forEach(r=>d.append(item(r,useB)));
+    if(g[k].length>shown[k]){
+      const b=el("button","more","再顯示 20 則（剩 "+(g[k].length-shown[k])+"）");
+      b.onclick=()=>{shown[k]+=20;render()};d.append(b);
+    }
+    box.append(d);
+  });
+  $("fixn").textContent=fixes.size+" 筆修正";
+}
+function item(r,useB){
+  const e=el("div","item"+(fixes.has(r.i)?" fixed":""));
+  const left=el("div");left.style.cssText="min-width:0;display:flex;flex-direction:column;gap:2px";
+  const why=el("div","why");
+  if(r.split)why.append(el("span","tag plain",r.split==="test"?"測試集":"訓練集"));
+  why.append(el("span","",r.conf!=null?"BERT 信心 "+pct(r.conf):"分數 "+r.score+"｜"+r.why));
+  left.append(el("div","who",r.sender||"（無寄件人）"),el("div","msg",r.message),why);
+  const sel=el("select");sel.setAttribute("aria-label","標錯了？修正分級");
+  Object.entries(LV).forEach(([k,v])=>{const o=el("option","",(k===r.final?"":"改為 ")+v);o.value=k;if(k===r.final)o.selected=true;sel.append(o)});
+  sel.onchange=()=>{if(sel.value===r.pred)fixes.delete(r.i);else fixes.set(r.i,sel.value);render()};
+  e.append(left,sel);return e;
+}
+$("m-bert").onclick=()=>{mode="bert";render()};$("m-rule").onclick=()=>{mode="rule";render()};
+
+function parseCSV(t){
+  const out=[];let row=[],f="",q=false;
+  for(let i=0;i<t.length;i++){const ch=t[i];
+    if(q){if(ch==='"'){if(t[i+1]==='"'){f+='"';i++}else q=false}else f+=ch}
+    else if(ch==='"')q=true;
+    else if(ch===","){row.push(f);f=""}
+    else if(ch==="\n"||ch==="\r"){if(ch==="\r"&&t[i+1]==="\n")i++;row.push(f);f="";if(row.some(x=>x))out.push(row);row=[]}
+    else f+=ch}
+  if(f||row.length){row.push(f);out.push(row)}
+  return out;
+}
+$("file").onchange=e=>{
+  const fl=e.target.files[0];if(!fl)return;
+  const rd=new FileReader();
+  rd.onload=()=>{
+    const t=parseCSV(String(rd.result).replace(/^﻿/,""));
+    const h=t[0].map(x=>x.trim().toLowerCase());
+    const si=h.indexOf("sender"),mi=h.indexOf("message"),li=h.indexOf("label");
+    if(si<0||mi<0){$("digest").textContent="CSV 需要 sender 和 message 兩個欄位（label 欄可有可無）。";return}
+    rows=t.slice(1).filter(r=>r[mi]).map((r,i)=>({sender:r[si]||"",message:r[mi],label:li>=0?r[li]:"",i,split:"",probs:null,bpred:null}));
+    hasBert=false;mode="rule";fixes.clear();Object.keys(shown).forEach(k=>shown[k]=k==="low"?20:5);render();
+    $("digest").textContent+="\n（自訂 CSV 沒有 BERT 結果，已切到規則版。）";
+  };
+  rd.readAsText(fl,"utf-8");
+};
+$("run").onclick=render;
+$("copy").onclick=async()=>{
+  const q=s=>'"'+s.replace(/"/g,'""')+'"';
+  const txt="sender,message,model_label,fixed_label\n"+[...fixes].map(([i,v])=>{const r=rows.find(x=>x.i===i);return [q(r.sender),q(r.message),r.pred,v].join(",")}).join("\n");
+  $("out").hidden=false;$("out").textContent=txt;
+  try{await navigator.clipboard.writeText(txt);$("copy").textContent="已複製"}catch(e){const s=getSelection(),g=document.createRange();g.selectNodeContents($("out"));s.removeAllRanges();s.addRange(g);$("copy").textContent="請手動複製"}
+};
+
+/* ---- 設定 ---- */
+$("vip").value=DEF.vip;$("kw-u").value=DEF.u;$("kw-n").value=DEF.n;$("kw-l").value=DEF.l;
+["vip","kw-u","kw-n","kw-l"].forEach(id=>$(id).addEventListener("input",render));
+$("sens").addEventListener("input",()=>{$("sens-t").textContent=SENS[+$("sens").value-1];render()});
+$("sens-t").textContent=SENS[2];
+
+/* ---- 試一則 ---- */
+SAMPLES.forEach(([s,t])=>{const b=el("button","",t.length>14?t.slice(0,14)+"…":t);b.onclick=()=>{$("t-sender").value=s;$("t-text").value=t;go()};$("samples").append(b)});
+async function go(){
+  const text=$("t-text").value.trim(),out=$("t-out");out.hidden=false;out.textContent="";
+  if(!text){out.append(el("p","note","請先輸入訊息。"));return}
+  $("t-go").setAttribute("aria-busy","true");
+  try{
+    const res=await fetch("/api/predict",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({text,sender:$("t-sender").value})});
+    const j=await res.json().catch(()=>({}));
+    if(!res.ok){out.append(el("div","err",res.status===503?"模型尚未準備好，請稍後再試。"+(j.error?"（"+j.error+"）":""):(j.error||"判斷失敗")));return}
+    out.append(el("p","verdict","判斷為：「"+LV[j.pred]+"」"));
+    KEYS.forEach(k=>{const row=el("div","bar-row"),t=el("div","track"),f=el("div","fill f-"+k);f.style.width=(j.probs[k]*100)+"%";t.append(f);
+      row.append(el("span","",LV[k]),t,el("span","num",pct(j.probs[k])));row.lastChild.style.textAlign="right";out.append(row)});
+  }catch(e){out.append(el("div","err","連不上伺服器，請確認 Flask 還在跑。"))}
+  finally{$("t-go").removeAttribute("aria-busy")}
+}
+$("t-go").onclick=go;
+
+/* ---- 資料與結果 ---- */
+function lossSVG(L){
+  const W=560,H=240,m={l:44,r:14,t:14,b:30},mx=Math.max(...L)*1.05;
+  const x=i=>m.l+(L.length>1?i/(L.length-1):.5)*(W-m.l-m.r), y=v=>m.t+(1-v/mx)*(H-m.t-m.b);
+  const ns="http://www.w3.org/2000/svg",s=document.createElementNS(ns,"svg");
+  s.setAttribute("viewBox",`0 0 ${W} ${H}`);s.setAttribute("class","loss");s.setAttribute("role","img");s.setAttribute("aria-label","訓練 loss 曲線，從 "+L[0].toFixed(3)+" 降到 "+L[L.length-1].toFixed(3));
+  const add=(t,a,txt)=>{const e=document.createElementNS(ns,t);for(const k in a)e.setAttribute(k,a[k]);if(txt!=null)e.textContent=txt;s.append(e);return e};
+  for(let k=0;k<=4;k++){const v=mx*k/4;add("line",{class:"ax",x1:m.l,x2:W-m.r,y1:y(v),y2:y(v)});add("text",{x:m.l-6,y:y(v)+4,"text-anchor":"end"},v.toFixed(2))}
+  add("polyline",{class:"ln",points:L.map((v,i)=>x(i)+","+y(v)).join(" ")});
+  L.forEach((v,i)=>{add("circle",{class:"pt",cx:x(i),cy:y(v),r:3});add("text",{x:x(i),y:H-10,"text-anchor":"middle"},i+1)});
+  add("text",{x:W-m.r,y:H-1,"text-anchor":"end"},"epoch");
+  return s;
+}
+function tbl(head,body,cls){
+  const t=el("table",cls||""),th=el("thead"),tr=el("tr");head.forEach((h,i)=>{const c=el("th","",h);if(i&&!cls)c.className="num";tr.append(c)});th.append(tr);
+  const tb=el("tbody");body.forEach(r=>{const tr=el("tr");r.forEach((c,i)=>{const d=el("td",i&&!cls?"num":"",c);tr.append(d)});tb.append(tr)});
+  t.append(th,tb);const w=el("div","scroll");w.append(t);return w;
+}
+const cnt=(a,f)=>{const o={urgent:0,normal:0,low:0};a.forEach(r=>o[f(r)]++);return o};
+function renderResults(d){
+  const {results:r,preds:P,sources}=d, b=$("res-body");b.textContent="";
+  const all=P, tr=P.filter(x=>x.split==="train"), te=P.filter(x=>x.split==="test");
+  const sec=(t,...n)=>{const a=el("article");a.append(el("strong","",t),...n);b.append(a);return a};
+  const sp=el("div");sp.style.height="8px";
+  const src=Object.entries(sources).map(([k,v])=>k.replace(".csv","")+" "+v+" 筆").join("、");
+  const kv=(arr)=>{const k=el("div","kv");arr.forEach(([n,l])=>{const d=el("div");d.append(el("b","",n),el("span","",l));k.append(d)});return k};
+  const dist=cnt(all,x=>x.label);
+  b.append(el("h3","","資料概況"));
+  sec("來源與分級分布",kv([[r.n_all,"原始筆數（"+src+"）"],[r.n_dedup,"去重後"],...KEYS.map(k=>[dist[k],LV[k]+"（去重後）"])]));
+  b.append(el("h3","","8:2 切分"));
+  const dt=cnt(tr,x=>x.label),de=cnt(te,x=>x.label);
+  sec("訓練集與測試集",tbl(["","筆數",...KEYS.map(k=>LV[k])],[["訓練集",r.n_train,...KEYS.map(k=>dt[k])],["測試集",r.n_test,...KEYS.map(k=>de[k])]]),
+    el("p","note","測試集只在最後評估一次；訓練集模型看過，不能算成績。"));
+  b.append(el("h3","","訓練 loss"));
+  const a=sec("每個 epoch 的平均 loss");
+  const EL=r.epoch_loss||r.bert.epoch_loss;
+  if(EL?.length){a.append(lossSVG(EL));a.append(el("p","note","共 "+EL.length+" 個 epoch；訓練耗時 "+r.bert.seconds.toFixed(1)+" 秒（"+r.bert.device+"）。"))}
+  else a.append(el("p","note","results.json 沒有 epoch_loss 欄位。"));
+  b.append(el("h3","","三模型對照（測試集 "+r.n_test+" 筆）"));
+  const M=[["多數類（永遠猜 "+LV[r.majority.class]+"）",r.majority],["TF-IDF + 邏輯迴歸",r.tfidf],["BERT",r.bert]];
+  sec("accuracy 與 macro-F1",tbl(["模型","accuracy","macro-F1"],M.map(([n,m])=>[n,pct(m.acc),m.macro_f1.toFixed(3)])));
+  b.append(el("h3","","BERT 混淆矩陣"));
+  sec("列：真實分級，欄：BERT 判斷",tbl(["真實＼判斷",...KEYS.map(k=>LV[k])],r.bert.cm.map((row,i)=>[LV[KEYS[i]],...row]),"cm"));
+  const wrong=te.filter(x=>x.pred!==x.label);
+  b.append(el("h3","","分錯清單（測試集 "+wrong.length+" 筆）"));
+  const w=sec("pred ≠ label");
+  w.append(tbl(["寄件人","訊息","真實","BERT 判斷","信心"],wrong.map(x=>[x.sender,x.message,LV[x.label],LV[x.pred],pct(x.probs[x.pred])]),"w"));
+  w.querySelectorAll("td").forEach(td=>td.style.overflowWrap="anywhere");
+  const lim=el("article");lim.append(el("strong","","限制"));const ul=el("ul","limits");
+  ["測試集只有 "+r.n_test+" 筆，一筆就差 2.5 個百分點，數字波動大。","只跑了一次，沒有多次重複或交叉驗證。","資料是 AI 產生的，不是真實訊息，真實世界的表現可能更差。"].forEach(t=>ul.append(el("li","",t)));
+  lim.append(ul);b.append(lim);
+}
+fetch("/api/results").then(r=>r.ok?r.json():Promise.reject(r.status)).then(d=>{
+  R=d;
+  const m=new Map(d.preds.map(p=>[p.sender+"\u0000"+p.message,p]));
+  rows=d.preds.map((p,i)=>({sender:p.sender,message:p.message,label:p.label,split:p.split,probs:p.probs,bpred:p.pred,i}));
+  hasBert=true;render();renderResults(d);
+}).catch(()=>{
+  mode="rule";render();$("res-body").textContent="";$("res-body").append(el("div","err","結果檔尚未準備好（/api/results 失敗）。分流頁暫用規則版。"));
+}).finally(()=>{$("m-bert").disabled=!hasBert});
+
+route();render();
+</script>
+</body>
+</html>

@@ -1,0 +1,2390 @@
+[
+ {
+  "sender": "中信銀行通知",
+  "message": "您的信用卡於境外消費 NT$38,900（疑似盜刷），非本人請立即撥打客服專線凍結",
+  "label": "urgent",
+  "split": "train",
+  "probs": {
+   "urgent": 0.9481,
+   "normal": 0.0341,
+   "low": 0.0178
+  },
+  "pred": "urgent"
+ },
+ {
+  "sender": "foodpanda外送員",
+  "message": "大哥我已經在樓下等5分鐘了，請問你還在嗎？",
+  "label": "urgent",
+  "split": "train",
+  "probs": {
+   "urgent": 0.9615,
+   "normal": 0.0212,
+   "low": 0.0173
+  },
+  "pred": "urgent"
+ },
+ {
+  "sender": "LINE官方帳號",
+  "message": "簽到領點數！今天已連續登入3天",
+  "label": "low",
+  "split": "train",
+  "probs": {
+   "urgent": 0.0244,
+   "normal": 0.0326,
+   "low": 0.943
+  },
+  "pred": "low"
+ },
+ {
+  "sender": "室友阿傑",
+  "message": "欸欸欸你是不是忘記關瓦斯？我現在在外面，你快回家",
+  "label": "urgent",
+  "split": "train",
+  "probs": {
+   "urgent": 0.9624,
+   "normal": 0.0224,
+   "low": 0.0152
+  },
+  "pred": "urgent"
+ },
+ {
+  "sender": "客戶王經理",
+  "message": "報價單今天下班前要回我，不然老闆那邊我沒辦法交代",
+  "label": "urgent",
+  "split": "train",
+  "probs": {
+   "urgent": 0.9441,
+   "normal": 0.0439,
+   "low": 0.012
+  },
+  "pred": "urgent"
+ },
+ {
+  "sender": "小凱",
+  "message": "我到你家樓下了！！快開門 外面下大雨",
+  "label": "urgent",
+  "split": "train",
+  "probs": {
+   "urgent": 0.9696,
+   "normal": 0.013,
+   "low": 0.0174
+  },
+  "pred": "urgent"
+ },
+ {
+  "sender": "部門經理",
+  "message": "10:30的會議改到9:45，請準備好上週的報表",
+  "label": "urgent",
+  "split": "train",
+  "probs": {
+   "urgent": 0.9424,
+   "normal": 0.0419,
+   "low": 0.0156
+  },
+  "pred": "urgent"
+ },
+ {
+  "sender": "大學同學群",
+  "message": "有人知道研究所推甄要準備什麼嗎？想問一下經驗",
+  "label": "normal",
+  "split": "train",
+  "probs": {
+   "urgent": 0.0179,
+   "normal": 0.9201,
+   "low": 0.0621
+  },
+  "pred": "normal"
+ },
+ {
+  "sender": "手遊公告",
+  "message": "維修補償：每人發放鑽石×100，已發至信箱",
+  "label": "low",
+  "split": "train",
+  "probs": {
+   "urgent": 0.0161,
+   "normal": 0.0388,
+   "low": 0.9451
+  },
+  "pred": "low"
+ },
+ {
+  "sender": "房東陳太太",
+  "message": "瓦斯味很重你有聞到嗎？先不要開火，開窗！我叫人過去",
+  "label": "urgent",
+  "split": "train",
+  "probs": {
+   "urgent": 0.9627,
+   "normal": 0.0215,
+   "low": 0.0158
+  },
+  "pred": "urgent"
+ },
+ {
+  "sender": "小組群組",
+  "message": "期末海報的版型我先做了一版，大家看看再提意見～",
+  "label": "normal",
+  "split": "train",
+  "probs": {
+   "urgent": 0.0351,
+   "normal": 0.8947,
+   "low": 0.0702
+  },
+  "pred": "normal"
+ },
+ {
+  "sender": "表哥",
+  "message": "舅舅出車禍了，在中山醫院，你快點打給我",
+  "label": "urgent",
+  "split": "train",
+  "probs": {
+   "urgent": 0.9648,
+   "normal": 0.0206,
+   "low": 0.0146
+  },
+  "pred": "urgent"
+ },
+ {
+  "sender": "小美",
+  "message": "我現在很不舒服，一個人在家，可以過來陪我嗎 拜託",
+  "label": "urgent",
+  "split": "train",
+  "probs": {
+   "urgent": 0.9379,
+   "normal": 0.0469,
+   "low": 0.0152
+  },
+  "pred": "urgent"
+ },
+ {
+  "sender": "同學小宇",
+  "message": "我在校門口等你了，你人呢？報告要開始了啦",
+  "label": "urgent",
+  "split": "train",
+  "probs": {
+   "urgent": 0.9603,
+   "normal": 0.0222,
+   "low": 0.0175
+  },
+  "pred": "urgent"
+ },
+ {
+  "sender": "阿豪",
+  "message": "週五要不要去看電影？我先查場次",
+  "label": "normal",
+  "split": "train",
+  "probs": {
+   "urgent": 0.0485,
+   "normal": 0.9094,
+   "low": 0.042
+  },
+  "pred": "normal"
+ },
+ {
+  "sender": "Netflix",
+  "message": "為你推薦：本週熱門影集，馬上開始追劇",
+  "label": "low",
+  "split": "train",
+  "probs": {
+   "urgent": 0.0136,
+   "normal": 0.0463,
+   "low": 0.9401
+  },
+  "pred": "low"
+ },
+ {
+  "sender": "助教小林",
+  "message": "公告：下週停課一次，已補課日期未定，之後再通知",
+  "label": "low",
+  "split": "train",
+  "probs": {
+   "urgent": 0.0211,
+   "normal": 0.2895,
+   "low": 0.6894
+  },
+  "pred": "low"
+ },
+ {
+  "sender": "組長阿凱",
+  "message": "我覺得第二段文獻回顧太長了，你看能不能縮短？",
+  "label": "normal",
+  "split": "train",
+  "probs": {
+   "urgent": 0.0233,
+   "normal": 0.9188,
+   "low": 0.0579
+  },
+  "pred": "normal"
+ },
+ {
+  "sender": "PM老李",
+  "message": "新人訓練的教材可以幫忙看看哪裡要補嗎，這個月底前給我意見",
+  "label": "normal",
+  "split": "train",
+  "probs": {
+   "urgent": 0.0355,
+   "normal": 0.9242,
+   "low": 0.0404
+  },
+  "pred": "normal"
+ },
+ {
+  "sender": "同事阿德",
+  "message": "主管在找你，說要問你昨天那個案子，現在!!",
+  "label": "urgent",
+  "split": "train",
+  "probs": {
+   "urgent": 0.961,
+   "normal": 0.0239,
+   "low": 0.0151
+  },
+  "pred": "urgent"
+ },
+ {
+  "sender": "好市多",
+  "message": "新店開幕通知：歡迎蒞臨，開幕期間限定優惠",
+  "label": "low",
+  "split": "train",
+  "probs": {
+   "urgent": 0.013,
+   "normal": 0.0336,
+   "low": 0.9534
+  },
+  "pred": "low"
+ },
+ {
+  "sender": "組長阿凱",
+  "message": "ㄏㄏ我剛剛在群組貼錯圖了，大家當沒看到",
+  "label": "low",
+  "split": "train",
+  "probs": {
+   "urgent": 0.0172,
+   "normal": 0.0353,
+   "low": 0.9476
+  },
+  "pred": "low"
+ },
+ {
+  "sender": "王老師",
+  "message": "下週三的課照常，帶筆電",
+  "label": "normal",
+  "split": "train",
+  "probs": {
+   "urgent": 0.0379,
+   "normal": 0.8976,
+   "low": 0.0645
+  },
+  "pred": "normal"
+ },
+ {
+  "sender": "阿豪",
+  "message": "這週六晚上要不要吃火鍋？看你們想吃哪一間",
+  "label": "normal",
+  "split": "train",
+  "probs": {
+   "urgent": 0.0519,
+   "normal": 0.8521,
+   "low": 0.096
+  },
+  "pred": "normal"
+ },
+ {
+  "sender": "中信銀行通知",
+  "message": "您的信用卡帳單已出，應繳金額 NT$6,420，繳款截止日為11/20",
+  "label": "normal",
+  "split": "train",
+  "probs": {
+   "urgent": 0.161,
+   "normal": 0.7852,
+   "low": 0.0538
+  },
+  "pred": "normal"
+ },
+ {
+  "sender": "中華電信",
+  "message": "您好，歡迎加入會員，享受專屬優惠",
+  "label": "low",
+  "split": "train",
+  "probs": {
+   "urgent": 0.0167,
+   "normal": 0.0638,
+   "low": 0.9194
+  },
+  "pred": "low"
+ },
+ {
+  "sender": "阿豪",
+  "message": "我在警局，被誤會偷東西，你可以來幫我作證嗎",
+  "label": "urgent",
+  "split": "train",
+  "probs": {
+   "urgent": 0.9566,
+   "normal": 0.0284,
+   "low": 0.015
+  },
+  "pred": "urgent"
+ },
+ {
+  "sender": "學妹小萱",
+  "message": "我剛看到學校後門新開了一家手搖飲，聽說還不錯",
+  "label": "low",
+  "split": "train",
+  "probs": {
+   "urgent": 0.0183,
+   "normal": 0.0871,
+   "low": 0.8945
+  },
+  "pred": "low"
+ },
+ {
+  "sender": "實習生小周",
+  "message": "可以幫我看一下這份文件有沒有錯字嗎？不急，明天給我就行",
+  "label": "normal",
+  "split": "train",
+  "probs": {
+   "urgent": 0.0374,
+   "normal": 0.9319,
+   "low": 0.0307
+  },
+  "pred": "normal"
+ },
+ {
+  "sender": "好市多",
+  "message": "您的會員卡將於12月到期，請於到期前續卡",
+  "label": "normal",
+  "split": "train",
+  "probs": {
+   "urgent": 0.0457,
+   "normal": 0.8933,
+   "low": 0.0611
+  },
+  "pred": "normal"
+ },
+ {
+  "sender": "客戶王經理",
+  "message": "下個月的需求我整理好了，你方便的時候看一下再跟我說想法",
+  "label": "normal",
+  "split": "train",
+  "probs": {
+   "urgent": 0.0209,
+   "normal": 0.9462,
+   "low": 0.0329
+  },
+  "pred": "normal"
+ },
+ {
+  "sender": "爸",
+  "message": "我車子在高架上爆胎了，停在路肩，你有空幫我叫拖吊嗎？越快越好",
+  "label": "urgent",
+  "split": "train",
+  "probs": {
+   "urgent": 0.9608,
+   "normal": 0.0224,
+   "low": 0.0168
+  },
+  "pred": "urgent"
+ },
+ {
+  "sender": "阿豪",
+  "message": "今天午餐吃什麼啊好難決定",
+  "label": "low",
+  "split": "train",
+  "probs": {
+   "urgent": 0.0166,
+   "normal": 0.0522,
+   "low": 0.9312
+  },
+  "pred": "low"
+ },
+ {
+  "sender": "新竹物流",
+  "message": "您的包裹今天是最後取件日，超商門市21:00關店前未取將退貨",
+  "label": "urgent",
+  "split": "train",
+  "probs": {
+   "urgent": 0.9306,
+   "normal": 0.0532,
+   "low": 0.0162
+  },
+  "pred": "urgent"
+ },
+ {
+  "sender": "王老師",
+  "message": "推薦信我可以幫你寫，把你的履歷跟申請學校名單寄給我",
+  "label": "normal",
+  "split": "train",
+  "probs": {
+   "urgent": 0.0374,
+   "normal": 0.9238,
+   "low": 0.0388
+  },
+  "pred": "normal"
+ },
+ {
+  "sender": "同學小宇",
+  "message": "週末要不要約圖書館一起準備期末考？我先佔位",
+  "label": "normal",
+  "split": "train",
+  "probs": {
+   "urgent": 0.0789,
+   "normal": 0.8851,
+   "low": 0.036
+  },
+  "pred": "normal"
+ },
+ {
+  "sender": "表哥",
+  "message": "哈 剛好路過你學校，想到你",
+  "label": "low",
+  "split": "train",
+  "probs": {
+   "urgent": 0.0136,
+   "normal": 0.1013,
+   "low": 0.8851
+  },
+  "pred": "low"
+ },
+ {
+  "sender": "小凱",
+  "message": "笑死 我剛剛撞到門 😂",
+  "label": "low",
+  "split": "train",
+  "probs": {
+   "urgent": 0.0446,
+   "normal": 0.0214,
+   "low": 0.934
+  },
+  "pred": "low"
+ },
+ {
+  "sender": "小組群組",
+  "message": "今天天氣超好，真想翹課去海邊",
+  "label": "low",
+  "split": "train",
+  "probs": {
+   "urgent": 0.0268,
+   "normal": 0.03,
+   "low": 0.9432
+  },
+  "pred": "low"
+ },
+ {
+  "sender": "吉他社",
+  "message": "週三晚上練團，誰要帶音箱麻煩舉手一下",
+  "label": "normal",
+  "split": "train",
+  "probs": {
+   "urgent": 0.0649,
+   "normal": 0.8862,
+   "low": 0.0489
+  },
+  "pred": "normal"
+ },
+ {
+  "sender": "主管",
+  "message": "客戶剛剛打來說系統掛了，你現在可以上線看一下嗎？",
+  "label": "urgent",
+  "split": "train",
+  "probs": {
+   "urgent": 0.9612,
+   "normal": 0.0274,
+   "low": 0.0114
+  },
+  "pred": "urgent"
+ },
+ {
+  "sender": "主管",
+  "message": "嗯",
+  "label": "normal",
+  "split": "train",
+  "probs": {
+   "urgent": 0.0974,
+   "normal": 0.8101,
+   "low": 0.0925
+  },
+  "pred": "normal"
+ },
+ {
+  "sender": "部門經理",
+  "message": "下週一對一面談想排在哪個時段？請回我兩個選項",
+  "label": "normal",
+  "split": "train",
+  "probs": {
+   "urgent": 0.1789,
+   "normal": 0.778,
+   "low": 0.0432
+  },
+  "pred": "normal"
+ },
+ {
+  "sender": "同事阿德",
+  "message": "推薦一個很好用的VS Code外掛，有空可以玩玩看",
+  "label": "low",
+  "split": "train",
+  "probs": {
+   "urgent": 0.0081,
+   "normal": 0.0959,
+   "low": 0.896
+  },
+  "pred": "low"
+ },
+ {
+  "sender": "Uber Eats",
+  "message": "週五限定！指定餐廳85折，立即訂購🍔",
+  "label": "low",
+  "split": "train",
+  "probs": {
+   "urgent": 0.0109,
+   "normal": 0.0492,
+   "low": 0.94
+  },
+  "pred": "low"
+ },
+ {
+  "sender": "學妹小萱",
+  "message": "你的學生證掉在餐廳了，我先幫你收著，不過你等等是不是要考試要用？",
+  "label": "urgent",
+  "split": "train",
+  "probs": {
+   "urgent": 0.9518,
+   "normal": 0.036,
+   "low": 0.0122
+  },
+  "pred": "urgent"
+ },
+ {
+  "sender": "王老師",
+  "message": "你的研究計畫我看過了，下週有空來研究室討論一下",
+  "label": "normal",
+  "split": "train",
+  "probs": {
+   "urgent": 0.0152,
+   "normal": 0.9379,
+   "low": 0.0469
+  },
+  "pred": "normal"
+ },
+ {
+  "sender": "小美",
+  "message": "哈哈我今天又起不來，遲到了啦",
+  "label": "low",
+  "split": "train",
+  "probs": {
+   "urgent": 0.034,
+   "normal": 0.0331,
+   "low": 0.9329
+  },
+  "pred": "low"
+ },
+ {
+  "sender": "阿嬤",
+  "message": "孫啊，你什麼時候有空陪我去看醫生，下週都可以",
+  "label": "normal",
+  "split": "train",
+  "probs": {
+   "urgent": 0.0452,
+   "normal": 0.9244,
+   "low": 0.0303
+  },
+  "pred": "normal"
+ },
+ {
+  "sender": "手遊公告",
+  "message": "週末雙倍掉落活動開跑！登入就有機會獲得限定道具",
+  "label": "low",
+  "split": "train",
+  "probs": {
+   "urgent": 0.0166,
+   "normal": 0.0312,
+   "low": 0.9522
+  },
+  "pred": "low"
+ },
+ {
+  "sender": "台灣電力",
+  "message": "11月電費已出，約 NT$1,280，繳費期限為11/30",
+  "label": "normal",
+  "split": "train",
+  "probs": {
+   "urgent": 0.0263,
+   "normal": 0.8806,
+   "low": 0.0931
+  },
+  "pred": "normal"
+ },
+ {
+  "sender": "實習生小周",
+  "message": "午餐吃什麼啊～我都可以",
+  "label": "low",
+  "split": "train",
+  "probs": {
+   "urgent": 0.0115,
+   "normal": 0.0797,
+   "low": 0.9087
+  },
+  "pred": "low"
+ },
+ {
+  "sender": "小組群組",
+  "message": "下週三晚上八點大家有空開會嗎？想討論一下期末報告分工",
+  "label": "normal",
+  "split": "train",
+  "probs": {
+   "urgent": 0.1108,
+   "normal": 0.8495,
+   "low": 0.0397
+  },
+  "pred": "normal"
+ },
+ {
+  "sender": "爸",
+  "message": "保險單到期要續約，我把資料拍給你，有空幫我看看",
+  "label": "normal",
+  "split": "train",
+  "probs": {
+   "urgent": 0.0317,
+   "normal": 0.9377,
+   "low": 0.0306
+  },
+  "pred": "normal"
+ },
+ {
+  "sender": "媽媽",
+  "message": "轉傳：這個健康資訊你有空看看，喝熱水對身體很好",
+  "label": "low",
+  "split": "train",
+  "probs": {
+   "urgent": 0.0106,
+   "normal": 0.0644,
+   "low": 0.925
+  },
+  "pred": "low"
+ },
+ {
+  "sender": "社團學長",
+  "message": "下學期幹部徵選，有興趣的同學先填意願，月底前都行",
+  "label": "normal",
+  "split": "train",
+  "probs": {
+   "urgent": 0.024,
+   "normal": 0.9237,
+   "low": 0.0523
+  },
+  "pred": "normal"
+ },
+ {
+  "sender": "好市多",
+  "message": "本週會員專屬優惠，衛生紙買二送一",
+  "label": "low",
+  "split": "train",
+  "probs": {
+   "urgent": 0.0112,
+   "normal": 0.0398,
+   "low": 0.949
+  },
+  "pred": "low"
+ },
+ {
+  "sender": "姊姊",
+  "message": "這部劇有看嗎，超好笑的",
+  "label": "low",
+  "split": "train",
+  "probs": {
+   "urgent": 0.0125,
+   "normal": 0.0586,
+   "low": 0.9288
+  },
+  "pred": "low"
+ },
+ {
+  "sender": "助教小林",
+  "message": "實驗報告範本更新了，請下載新版再填，舊版也可以接受",
+  "label": "normal",
+  "split": "train",
+  "probs": {
+   "urgent": 0.0224,
+   "normal": 0.9228,
+   "low": 0.0548
+  },
+  "pred": "normal"
+ },
+ {
+  "sender": "黑貓宅急便",
+  "message": "今日最後配送，您的包裹已嘗試投遞失敗，請於18:00前回電約定，否則退回寄件人",
+  "label": "urgent",
+  "split": "train",
+  "probs": {
+   "urgent": 0.9301,
+   "normal": 0.0555,
+   "low": 0.0144
+  },
+  "pred": "urgent"
+ },
+ {
+  "sender": "客戶陳小姐",
+  "message": "我們想要調整一下logo的顏色，您有空時可以先提供兩個版本嗎",
+  "label": "normal",
+  "split": "train",
+  "probs": {
+   "urgent": 0.0268,
+   "normal": 0.9318,
+   "low": 0.0413
+  },
+  "pred": "normal"
+ },
+ {
+  "sender": "大學同學群",
+  "message": "哈哈哈這個貼圖太好笑了😂😂😂",
+  "label": "low",
+  "split": "train",
+  "probs": {
+   "urgent": 0.0139,
+   "normal": 0.0356,
+   "low": 0.9505
+  },
+  "pred": "low"
+ },
+ {
+  "sender": "遠傳電信",
+  "message": "您的優惠方案將於30天後到期，有需要可以考慮續約",
+  "label": "normal",
+  "split": "train",
+  "probs": {
+   "urgent": 0.0372,
+   "normal": 0.9209,
+   "low": 0.042
+  },
+  "pred": "normal"
+ },
+ {
+  "sender": "小凱",
+  "message": "[迷因圖片] 這是不是你？",
+  "label": "low",
+  "split": "train",
+  "probs": {
+   "urgent": 0.0169,
+   "normal": 0.0313,
+   "low": 0.9518
+  },
+  "pred": "low"
+ },
+ {
+  "sender": "阿豪",
+  "message": "幫我看一下履歷好不好，我想投那家公司",
+  "label": "normal",
+  "split": "train",
+  "probs": {
+   "urgent": 0.0242,
+   "normal": 0.9285,
+   "low": 0.0473
+  },
+  "pred": "normal"
+ },
+ {
+  "sender": "組長阿凱",
+  "message": "報告我先寫好了，你們有空再補自己的段落，不趕",
+  "label": "normal",
+  "split": "train",
+  "probs": {
+   "urgent": 0.0229,
+   "normal": 0.9359,
+   "low": 0.0412
+  },
+  "pred": "normal"
+ },
+ {
+  "sender": "籃球社",
+  "message": "今天太晚了，晚安各位🌙",
+  "label": "low",
+  "split": "train",
+  "probs": {
+   "urgent": 0.0255,
+   "normal": 0.0276,
+   "low": 0.9469
+  },
+  "pred": "low"
+ },
+ {
+  "sender": "部門經理",
+  "message": "你現在有空嗎？打電話給我",
+  "label": "urgent",
+  "split": "train",
+  "probs": {
+   "urgent": 0.9516,
+   "normal": 0.036,
+   "low": 0.0124
+  },
+  "pred": "urgent"
+ },
+ {
+  "sender": "PM老李",
+  "message": "剛看到一篇業界新聞分享給大家，純參考",
+  "label": "low",
+  "split": "train",
+  "probs": {
+   "urgent": 0.0122,
+   "normal": 0.2197,
+   "low": 0.7681
+  },
+  "pred": "low"
+ },
+ {
+  "sender": "室友阿豪",
+  "message": "快快快！！你要不要吃我多買的雞排，在門口",
+  "label": "low",
+  "split": "train",
+  "probs": {
+   "urgent": 0.0728,
+   "normal": 0.0367,
+   "low": 0.8905
+  },
+  "pred": "low"
+ },
+ {
+  "sender": "組長阿凱",
+  "message": "我把進度表更新在共用文件了，你們有空補一下自己負責的部分",
+  "label": "normal",
+  "split": "train",
+  "probs": {
+   "urgent": 0.0176,
+   "normal": 0.931,
+   "low": 0.0514
+  },
+  "pred": "normal"
+ },
+ {
+  "sender": "小組群組",
+  "message": "程式碼的命名規則我整理了一份，大家看一下有沒有意見",
+  "label": "normal",
+  "split": "train",
+  "probs": {
+   "urgent": 0.1077,
+   "normal": 0.7427,
+   "low": 0.1496
+  },
+  "pred": "normal"
+ },
+ {
+  "sender": "表哥",
+  "message": "過年你要回台南嗎？我想先訂高鐵票",
+  "label": "normal",
+  "split": "train",
+  "probs": {
+   "urgent": 0.0393,
+   "normal": 0.9152,
+   "low": 0.0455
+  },
+  "pred": "normal"
+ },
+ {
+  "sender": "momo購物",
+  "message": "雙11預熱開跑！下單抽iPhone，你中了嗎？",
+  "label": "low",
+  "split": "train",
+  "probs": {
+   "urgent": 0.0141,
+   "normal": 0.0355,
+   "low": 0.9504
+  },
+  "pred": "low"
+ },
+ {
+  "sender": "王老師",
+  "message": "下學期助教的工作內容大概是批改作業跟顧實驗室，有興趣的話跟我說",
+  "label": "normal",
+  "split": "train",
+  "probs": {
+   "urgent": 0.0273,
+   "normal": 0.926,
+   "low": 0.0467
+  },
+  "pred": "normal"
+ },
+ {
+  "sender": "小組群組",
+  "message": "教室臨時換到圖書館三樓討論室，現在就過去，老師已經在了",
+  "label": "urgent",
+  "split": "train",
+  "probs": {
+   "urgent": 0.9653,
+   "normal": 0.0186,
+   "low": 0.0161
+  },
+  "pred": "urgent"
+ },
+ {
+  "sender": "小組群組",
+  "message": "ㄎㄎ 大家快看公告！！結果只是課表更新沒變",
+  "label": "low",
+  "split": "train",
+  "probs": {
+   "urgent": 0.0143,
+   "normal": 0.0244,
+   "low": 0.9613
+  },
+  "pred": "low"
+ },
+ {
+  "sender": "小美",
+  "message": "你上次推薦的書叫什麼名字，我忘了XD",
+  "label": "normal",
+  "split": "train",
+  "probs": {
+   "urgent": 0.0415,
+   "normal": 0.879,
+   "low": 0.0794
+  },
+  "pred": "normal"
+ },
+ {
+  "sender": "國泰世華",
+  "message": "您的帳單分期已完成扣款，餘額請參考App",
+  "label": "normal",
+  "split": "train",
+  "probs": {
+   "urgent": 0.0378,
+   "normal": 0.9007,
+   "low": 0.0615
+  },
+  "pred": "normal"
+ },
+ {
+  "sender": "組長阿凱",
+  "message": "笑死，剛剛老師講到一半麥克風沒電",
+  "label": "low",
+  "split": "train",
+  "probs": {
+   "urgent": 0.1386,
+   "normal": 0.0299,
+   "low": 0.8315
+  },
+  "pred": "low"
+ },
+ {
+  "sender": "部門經理",
+  "message": "各位同仁，本週五公司有員工餐會，歡迎自由參加",
+  "label": "low",
+  "split": "train",
+  "probs": {
+   "urgent": 0.0194,
+   "normal": 0.0923,
+   "low": 0.8884
+  },
+  "pred": "low"
+ },
+ {
+  "sender": "系辦助理",
+  "message": "通知：明天的口試地點臨時改到B棟203，請轉告組員，不要跑錯",
+  "label": "urgent",
+  "split": "train",
+  "probs": {
+   "urgent": 0.9623,
+   "normal": 0.0231,
+   "low": 0.0146
+  },
+  "pred": "urgent"
+ },
+ {
+  "sender": "遠傳電信",
+  "message": "您的門號因帳單逾期已被限話，今日內繳清可立即復話",
+  "label": "urgent",
+  "split": "train",
+  "probs": {
+   "urgent": 0.9474,
+   "normal": 0.0397,
+   "low": 0.0129
+  },
+  "pred": "urgent"
+ },
+ {
+  "sender": "系辦助理",
+  "message": "本學期選課結果已公告，請同學自行上系統確認課程是否正確",
+  "label": "normal",
+  "split": "train",
+  "probs": {
+   "urgent": 0.0261,
+   "normal": 0.6158,
+   "low": 0.3581
+  },
+  "pred": "normal"
+ },
+ {
+  "sender": "同學小宇",
+  "message": "轉貼：這部新電影預告好帥喔 https://example.com/trailer",
+  "label": "low",
+  "split": "train",
+  "probs": {
+   "urgent": 0.0108,
+   "normal": 0.0403,
+   "low": 0.9489
+  },
+  "pred": "low"
+ },
+ {
+  "sender": "實習生小周",
+  "message": "方便的話下班前回我一下就好 😊",
+  "label": "normal",
+  "split": "train",
+  "probs": {
+   "urgent": 0.0265,
+   "normal": 0.9199,
+   "low": 0.0536
+  },
+  "pred": "normal"
+ },
+ {
+  "sender": "室友阿豪",
+  "message": "欸你有上次統計課的筆記嗎，可以借我拍照一下，這週內還我就好",
+  "label": "normal",
+  "split": "train",
+  "probs": {
+   "urgent": 0.0186,
+   "normal": 0.9392,
+   "low": 0.0422
+  },
+  "pred": "normal"
+ },
+ {
+  "sender": "客戶王經理",
+  "message": "新年快樂！祝您事事順心～",
+  "label": "low",
+  "split": "train",
+  "probs": {
+   "urgent": 0.0183,
+   "normal": 0.071,
+   "low": 0.9108
+  },
+  "pred": "low"
+ },
+ {
+  "sender": "小凱",
+  "message": "你上次說那個咖啡廳在哪啊，我想帶女友去",
+  "label": "normal",
+  "split": "train",
+  "probs": {
+   "urgent": 0.0211,
+   "normal": 0.8293,
+   "low": 0.1495
+  },
+  "pred": "normal"
+ },
+ {
+  "sender": "Uber Eats",
+  "message": "您的訂單評價尚未完成，給外送員一個回饋吧",
+  "label": "normal",
+  "split": "train",
+  "probs": {
+   "urgent": 0.0318,
+   "normal": 0.9053,
+   "low": 0.0629
+  },
+  "pred": "normal"
+ },
+ {
+  "sender": "同事阿德",
+  "message": "剛剛部署完發現API回傳500，我先rollback了，你可以幫我看log嗎，客戶在問",
+  "label": "urgent",
+  "split": "train",
+  "probs": {
+   "urgent": 0.9594,
+   "normal": 0.0283,
+   "low": 0.0123
+  },
+  "pred": "urgent"
+ },
+ {
+  "sender": "蝦皮購物",
+  "message": "限時24小時！全館滿$299免運，快來搶購🔥",
+  "label": "low",
+  "split": "train",
+  "probs": {
+   "urgent": 0.0137,
+   "normal": 0.0328,
+   "low": 0.9535
+  },
+  "pred": "low"
+ },
+ {
+  "sender": "小組群組",
+  "message": "誰有講義第三章？我10分鐘後要被老師點名回答，救命🙏",
+  "label": "urgent",
+  "split": "train",
+  "probs": {
+   "urgent": 0.9657,
+   "normal": 0.0192,
+   "low": 0.0151
+  },
+  "pred": "urgent"
+ },
+ {
+  "sender": "小組群組",
+  "message": "晚安各位🌙",
+  "label": "low",
+  "split": "train",
+  "probs": {
+   "urgent": 0.0162,
+   "normal": 0.0282,
+   "low": 0.9556
+  },
+  "pred": "low"
+ },
+ {
+  "sender": "小組群組",
+  "message": "訪談逐字稿大家記得這週末前整理完，上傳到雲端資料夾",
+  "label": "normal",
+  "split": "train",
+  "probs": {
+   "urgent": 0.0193,
+   "normal": 0.9009,
+   "low": 0.0798
+  },
+  "pred": "normal"
+ },
+ {
+  "sender": "爸",
+  "message": "冷氣濾網要不要換？我週末幫你看一下",
+  "label": "normal",
+  "split": "train",
+  "probs": {
+   "urgent": 0.0301,
+   "normal": 0.9347,
+   "low": 0.0352
+  },
+  "pred": "normal"
+ },
+ {
+  "sender": "助教小林",
+  "message": "你的專題demo時段是明天早上9點，請務必準時，晚到視同放棄",
+  "label": "urgent",
+  "split": "train",
+  "probs": {
+   "urgent": 0.9593,
+   "normal": 0.0266,
+   "low": 0.0141
+  },
+  "pred": "urgent"
+ },
+ {
+  "sender": "7-11 ibon",
+  "message": "集點活動開跑，買指定商品送公仔，快去集點",
+  "label": "low",
+  "split": "train",
+  "probs": {
+   "urgent": 0.0273,
+   "normal": 0.0362,
+   "low": 0.9365
+  },
+  "pred": "low"
+ },
+ {
+  "sender": "同事阿德",
+  "message": "那個bug我重現不了，你有空的時候提供一下環境版本？",
+  "label": "normal",
+  "split": "train",
+  "probs": {
+   "urgent": 0.0237,
+   "normal": 0.9377,
+   "low": 0.0386
+  },
+  "pred": "normal"
+ },
+ {
+  "sender": "吉他社",
+  "message": "期末成果發表報名開始囉，下週五前回表單就好～",
+  "label": "normal",
+  "split": "train",
+  "probs": {
+   "urgent": 0.0424,
+   "normal": 0.9196,
+   "low": 0.038
+  },
+  "pred": "normal"
+ },
+ {
+  "sender": "中華電信",
+  "message": "您的光世代網路明日凌晨將因搶修斷線，請於今晚備份遠端上課資料",
+  "label": "urgent",
+  "split": "train",
+  "probs": {
+   "urgent": 0.9592,
+   "normal": 0.023,
+   "low": 0.0179
+  },
+  "pred": "urgent"
+ },
+ {
+  "sender": "客戶陳小姐",
+  "message": "謝謝您上次的協助，合作愉快～",
+  "label": "low",
+  "split": "train",
+  "probs": {
+   "urgent": 0.034,
+   "normal": 0.2176,
+   "low": 0.7484
+  },
+  "pred": "low"
+ },
+ {
+  "sender": "系辦助理",
+  "message": "緊急通知！！餐廳改菜單，今日加賣紅豆湯",
+  "label": "low",
+  "split": "train",
+  "probs": {
+   "urgent": 0.0238,
+   "normal": 0.0263,
+   "low": 0.9499
+  },
+  "pred": "low"
+ },
+ {
+  "sender": "爸",
+  "message": "醫院說要繳住院保證金，你可以先轉我一下嗎，今天要",
+  "label": "urgent",
+  "split": "train",
+  "probs": {
+   "urgent": 0.9238,
+   "normal": 0.0643,
+   "low": 0.0119
+  },
+  "pred": "urgent"
+ },
+ {
+  "sender": "遠傳電信",
+  "message": "加碼送你5GB流量！點擊領取，限時3天",
+  "label": "low",
+  "split": "train",
+  "probs": {
+   "urgent": 0.0204,
+   "normal": 0.0381,
+   "low": 0.9415
+  },
+  "pred": "low"
+ },
+ {
+  "sender": "房東陳太太",
+  "message": "你們家浴室是不是漏水啦？樓下鄰居說天花板一直滴水，現在馬上去關總水閥！！",
+  "label": "urgent",
+  "split": "train",
+  "probs": {
+   "urgent": 0.9656,
+   "normal": 0.0188,
+   "low": 0.0156
+  },
+  "pred": "urgent"
+ },
+ {
+  "sender": "蝦皮購物",
+  "message": "您的商品已出貨，預計3天內送達",
+  "label": "normal",
+  "split": "train",
+  "probs": {
+   "urgent": 0.0769,
+   "normal": 0.8617,
+   "low": 0.0613
+  },
+  "pred": "normal"
+ },
+ {
+  "sender": "組長阿凱",
+  "message": "@全部 老師說現在就要看進度，三分鐘後視訊，大家快上線",
+  "label": "urgent",
+  "split": "train",
+  "probs": {
+   "urgent": 0.968,
+   "normal": 0.0175,
+   "low": 0.0145
+  },
+  "pred": "urgent"
+ },
+ {
+  "sender": "吉他社",
+  "message": "上週練團照片已上傳雲端，沒事可以看一下",
+  "label": "low",
+  "split": "train",
+  "probs": {
+   "urgent": 0.0153,
+   "normal": 0.1676,
+   "low": 0.8171
+  },
+  "pred": "low"
+ },
+ {
+  "sender": "國泰世華",
+  "message": "您的帳戶於02:13遭扣款 NT$15,000（網路購物），若非本人請立即聯絡",
+  "label": "urgent",
+  "split": "train",
+  "probs": {
+   "urgent": 0.9544,
+   "normal": 0.0273,
+   "low": 0.0183
+  },
+  "pred": "urgent"
+ },
+ {
+  "sender": "媽媽",
+  "message": "你的健保卡我寄過去了，記得收",
+  "label": "normal",
+  "split": "train",
+  "probs": {
+   "urgent": 0.0428,
+   "normal": 0.9155,
+   "low": 0.0416
+  },
+  "pred": "normal"
+ },
+ {
+  "sender": "吉他社",
+  "message": "大家的群組名字要不要換一下？我覺得現在的很無聊",
+  "label": "low",
+  "split": "train",
+  "probs": {
+   "urgent": 0.0185,
+   "normal": 0.1623,
+   "low": 0.8192
+  },
+  "pred": "low"
+ },
+ {
+  "sender": "LINE官方帳號",
+  "message": "本週熱門貼圖排行榜出爐，快來看看",
+  "label": "low",
+  "split": "train",
+  "probs": {
+   "urgent": 0.0155,
+   "normal": 0.0584,
+   "low": 0.9261
+  },
+  "pred": "low"
+ },
+ {
+  "sender": "組長阿凱",
+  "message": "[貼圖]",
+  "label": "low",
+  "split": "train",
+  "probs": {
+   "urgent": 0.0151,
+   "normal": 0.0294,
+   "low": 0.9554
+  },
+  "pred": "low"
+ },
+ {
+  "sender": "系辦助理",
+  "message": "停水通知：今晚8點起宿舍停水，請先把要用的水存好",
+  "label": "urgent",
+  "split": "train",
+  "probs": {
+   "urgent": 0.9605,
+   "normal": 0.0217,
+   "low": 0.0177
+  },
+  "pred": "urgent"
+ },
+ {
+  "sender": "王老師",
+  "message": "已讀即可：本週課程講義已上傳至網站",
+  "label": "low",
+  "split": "train",
+  "probs": {
+   "urgent": 0.0121,
+   "normal": 0.0942,
+   "low": 0.8937
+  },
+  "pred": "low"
+ },
+ {
+  "sender": "王老師",
+  "message": "今天的演講很精彩，有興趣的同學可以看錄影，不看也沒關係",
+  "label": "low",
+  "split": "train",
+  "probs": {
+   "urgent": 0.0224,
+   "normal": 0.1289,
+   "low": 0.8487
+  },
+  "pred": "low"
+ },
+ {
+  "sender": "小組群組",
+  "message": "誰要訂飲料？我先看菜單，晚點再說",
+  "label": "low",
+  "split": "train",
+  "probs": {
+   "urgent": 0.0221,
+   "normal": 0.0709,
+   "low": 0.907
+  },
+  "pred": "low"
+ },
+ {
+  "sender": "小組群組",
+  "message": "哈哈哈這個貼圖太好笑了😂😂",
+  "label": "low",
+  "split": "train",
+  "probs": {
+   "urgent": 0.0144,
+   "normal": 0.0345,
+   "low": 0.9511
+  },
+  "pred": "low"
+ },
+ {
+  "sender": "媽媽",
+  "message": "你爸剛剛在家裡暈倒了，我叫了救護車，現在在往榮總的路上，你快過來",
+  "label": "urgent",
+  "split": "train",
+  "probs": {
+   "urgent": 0.967,
+   "normal": 0.0157,
+   "low": 0.0173
+  },
+  "pred": "urgent"
+ },
+ {
+  "sender": "主管",
+  "message": "週五前把這個月的報表整理一下，格式用上次那份就好",
+  "label": "normal",
+  "split": "train",
+  "probs": {
+   "urgent": 0.0229,
+   "normal": 0.9472,
+   "low": 0.0299
+  },
+  "pred": "normal"
+ },
+ {
+  "sender": "姊姊",
+  "message": "阿嬤剛送急診了，醫生說要家屬簽名，你能馬上來嗎",
+  "label": "urgent",
+  "split": "train",
+  "probs": {
+   "urgent": 0.9657,
+   "normal": 0.0217,
+   "low": 0.0126
+  },
+  "pred": "urgent"
+ },
+ {
+  "sender": "隔壁組Amy",
+  "message": "警報！測試機被人誤刪了，下午的demo怎麼辦😭",
+  "label": "urgent",
+  "split": "train",
+  "probs": {
+   "urgent": 0.9665,
+   "normal": 0.0181,
+   "low": 0.0154
+  },
+  "pred": "urgent"
+ },
+ {
+  "sender": "社團學長",
+  "message": "明天比賽名單今天中午12點截止，你再不回我就把你拿掉了",
+  "label": "urgent",
+  "split": "train",
+  "probs": {
+   "urgent": 0.9653,
+   "normal": 0.0221,
+   "low": 0.0126
+  },
+  "pred": "urgent"
+ },
+ {
+  "sender": "助教小林",
+  "message": "你名字被點到了",
+  "label": "urgent",
+  "split": "train",
+  "probs": {
+   "urgent": 0.9606,
+   "normal": 0.0248,
+   "low": 0.0145
+  },
+  "pred": "urgent"
+ },
+ {
+  "sender": "組長阿凱",
+  "message": "救命救命救命！！！我剛剛才發現這週的便當錢還沒收齊😂",
+  "label": "low",
+  "split": "train",
+  "probs": {
+   "urgent": 0.0182,
+   "normal": 0.0449,
+   "low": 0.9369
+  },
+  "pred": "low"
+ },
+ {
+  "sender": "媽媽",
+  "message": "你妹妹走丟了，你知道她同學電話嗎，快點",
+  "label": "urgent",
+  "split": "train",
+  "probs": {
+   "urgent": 0.9634,
+   "normal": 0.0227,
+   "low": 0.0139
+  },
+  "pred": "urgent"
+ },
+ {
+  "sender": "助教小林",
+  "message": "提醒一下，教室冷氣已經修好囉",
+  "label": "low",
+  "split": "train",
+  "probs": {
+   "urgent": 0.0232,
+   "normal": 0.0549,
+   "low": 0.9219
+  },
+  "pred": "low"
+ },
+ {
+  "sender": "組長阿凱",
+  "message": "簡報的封面誰要負責？先認領一下，下週二前做完就行",
+  "label": "normal",
+  "split": "train",
+  "probs": {
+   "urgent": 0.054,
+   "normal": 0.9118,
+   "low": 0.0342
+  },
+  "pred": "normal"
+ },
+ {
+  "sender": "foodpanda",
+  "message": "午餐時間到了！領取$50折價券，點餐去😋",
+  "label": "low",
+  "split": "train",
+  "probs": {
+   "urgent": 0.0173,
+   "normal": 0.0461,
+   "low": 0.9366
+  },
+  "pred": "low"
+ },
+ {
+  "sender": "學妹小萱",
+  "message": "超急！！你有沒有看到我昨天貼的那個好笑的影片，快點看啦",
+  "label": "low",
+  "split": "train",
+  "probs": {
+   "urgent": 0.0213,
+   "normal": 0.0489,
+   "low": 0.9299
+  },
+  "pred": "low"
+ },
+ {
+  "sender": "王老師",
+  "message": "今天下午的期中報告提前到2點，請各組在教室外面準備，不要遲到",
+  "label": "urgent",
+  "split": "train",
+  "probs": {
+   "urgent": 0.9409,
+   "normal": 0.0354,
+   "low": 0.0237
+  },
+  "pred": "urgent"
+ },
+ {
+  "sender": "新竹物流",
+  "message": "您的包裹已到達門市，請於7日內取件",
+  "label": "normal",
+  "split": "train",
+  "probs": {
+   "urgent": 0.0932,
+   "normal": 0.8777,
+   "low": 0.0291
+  },
+  "pred": "normal"
+ },
+ {
+  "sender": "助教小林",
+  "message": "作業三的批改結果出來了，有疑問的話可以來問我",
+  "label": "normal",
+  "split": "train",
+  "probs": {
+   "urgent": 0.0207,
+   "normal": 0.9231,
+   "low": 0.0562
+  },
+  "pred": "normal"
+ },
+ {
+  "sender": "同事阿德",
+  "message": "你看這個迷因，超像我們上次那個案子XDDD",
+  "label": "low",
+  "split": "train",
+  "probs": {
+   "urgent": 0.0266,
+   "normal": 0.0704,
+   "low": 0.903
+  },
+  "pred": "low"
+ },
+ {
+  "sender": "老闆娘",
+  "message": "你昨天打工的班表搞錯了，今天早上8點你要到，現在快來",
+  "label": "urgent",
+  "split": "train",
+  "probs": {
+   "urgent": 0.969,
+   "normal": 0.0195,
+   "low": 0.0115
+  },
+  "pred": "urgent"
+ },
+ {
+  "sender": "爸",
+  "message": "轉貼：爸媽群組早安圖 🌹平安喜樂",
+  "label": "low",
+  "split": "train",
+  "probs": {
+   "urgent": 0.0159,
+   "normal": 0.0305,
+   "low": 0.9536
+  },
+  "pred": "low"
+ },
+ {
+  "sender": "姊姊",
+  "message": "我下個月生日想要辦小聚會，你有空嗎，先問一下大家時間",
+  "label": "normal",
+  "split": "train",
+  "probs": {
+   "urgent": 0.0266,
+   "normal": 0.9429,
+   "low": 0.0305
+  },
+  "pred": "normal"
+ },
+ {
+  "sender": "遠傳電信",
+  "message": "本月帳單已出，金額 NT$599，請於11/25前繳費，可至App繳納",
+  "label": "normal",
+  "split": "train",
+  "probs": {
+   "urgent": 0.0417,
+   "normal": 0.902,
+   "low": 0.0564
+  },
+  "pred": "normal"
+ },
+ {
+  "sender": "小美",
+  "message": "我今天看到一隻超可愛的柴犬🐶🐶",
+  "label": "low",
+  "split": "train",
+  "probs": {
+   "urgent": 0.0172,
+   "normal": 0.0383,
+   "low": 0.9445
+  },
+  "pred": "low"
+ },
+ {
+  "sender": "學妹小萱",
+  "message": "你上次說的那本書書名是什麼？我想去借",
+  "label": "normal",
+  "split": "train",
+  "probs": {
+   "urgent": 0.0217,
+   "normal": 0.9308,
+   "low": 0.0475
+  },
+  "pred": "normal"
+ },
+ {
+  "sender": "系辦助理",
+  "message": "畢業門檻審查表請於下週五前繳交至系辦，可以先掃描寄信",
+  "label": "normal",
+  "split": "train",
+  "probs": {
+   "urgent": 0.064,
+   "normal": 0.8942,
+   "low": 0.0418
+  },
+  "pred": "normal"
+ },
+ {
+  "sender": "外送員小李",
+  "message": "你好我到你家樓下了，電話打不通，餐點在門口",
+  "label": "urgent",
+  "split": "train",
+  "probs": {
+   "urgent": 0.9659,
+   "normal": 0.0206,
+   "low": 0.0134
+  },
+  "pred": "urgent"
+ },
+ {
+  "sender": "客戶陳小姐",
+  "message": "那個，上次的檔案我打不開，可以重寄嗎？也不急啦",
+  "label": "normal",
+  "split": "train",
+  "probs": {
+   "urgent": 0.0578,
+   "normal": 0.8871,
+   "low": 0.0551
+  },
+  "pred": "normal"
+ },
+ {
+  "sender": "助教小林",
+  "message": "@你 你的作業系統作業還沒交，系統今天23:59關閉，過了就不收了",
+  "label": "urgent",
+  "split": "train",
+  "probs": {
+   "urgent": 0.9635,
+   "normal": 0.0241,
+   "low": 0.0124
+  },
+  "pred": "urgent"
+ },
+ {
+  "sender": "組長阿凱",
+  "message": "報告的PPT檔案打不開！！有備份的快傳給我",
+  "label": "urgent",
+  "split": "train",
+  "probs": {
+   "urgent": 0.96,
+   "normal": 0.028,
+   "low": 0.0121
+  },
+  "pred": "urgent"
+ },
+ {
+  "sender": "黑貓宅急便",
+  "message": "您的包裹預計明日送達，請留意收件",
+  "label": "normal",
+  "split": "train",
+  "probs": {
+   "urgent": 0.0523,
+   "normal": 0.9111,
+   "low": 0.0366
+  },
+  "pred": "normal"
+ },
+ {
+  "sender": "王老師",
+  "message": "請在今天中午前回覆是否參加明天的競賽，名額只剩一個了",
+  "label": "urgent",
+  "split": "train",
+  "probs": {
+   "urgent": 0.9486,
+   "normal": 0.0389,
+   "low": 0.0125
+  },
+  "pred": "urgent"
+ },
+ {
+  "sender": "同事阿德",
+  "message": "程式碼我發PR了，有空幫我review一下，不用今天",
+  "label": "normal",
+  "split": "train",
+  "probs": {
+   "urgent": 0.0144,
+   "normal": 0.9105,
+   "low": 0.0752
+  },
+  "pred": "normal"
+ },
+ {
+  "sender": "同學小宇",
+  "message": "你的頭貼換了耶，好可愛",
+  "label": "low",
+  "split": "train",
+  "probs": {
+   "urgent": 0.0177,
+   "normal": 0.0377,
+   "low": 0.9446
+  },
+  "pred": "low"
+ },
+ {
+  "sender": "廣告帳號",
+  "message": "【限時優惠】線上英文課程買一送一，點擊領取折扣碼！",
+  "label": "low",
+  "split": "train",
+  "probs": {
+   "urgent": 0.0122,
+   "normal": 0.038,
+   "low": 0.9498
+  },
+  "pred": "low"
+ },
+ {
+  "sender": "姊姊",
+  "message": "救命 我手機被偷了 你先幫我停掉電信",
+  "label": "urgent",
+  "split": "train",
+  "probs": {
+   "urgent": 0.9685,
+   "normal": 0.0181,
+   "low": 0.0133
+  },
+  "pred": "urgent"
+ },
+ {
+  "sender": "王老師",
+  "message": "明天8點。",
+  "label": "urgent",
+  "split": "train",
+  "probs": {
+   "urgent": 0.9423,
+   "normal": 0.0364,
+   "low": 0.0213
+  },
+  "pred": "urgent"
+ },
+ {
+  "sender": "小美",
+  "message": "欸我想換手機，你覺得 iPhone 還是 Pixel 好？",
+  "label": "normal",
+  "split": "train",
+  "probs": {
+   "urgent": 0.053,
+   "normal": 0.8822,
+   "low": 0.0649
+  },
+  "pred": "normal"
+ },
+ {
+  "sender": "系辦助理",
+  "message": "校慶活動海報如附件，有興趣的同學歡迎參加",
+  "label": "low",
+  "split": "train",
+  "probs": {
+   "urgent": 0.0112,
+   "normal": 0.0863,
+   "low": 0.9025
+  },
+  "pred": "low"
+ },
+ {
+  "sender": "PM老李",
+  "message": "你上午的簡報數字好像有誤，總計那欄對不上，馬上改一下再寄給我",
+  "label": "urgent",
+  "split": "train",
+  "probs": {
+   "urgent": 0.9455,
+   "normal": 0.0442,
+   "low": 0.0103
+  },
+  "pred": "urgent"
+ },
+ {
+  "sender": "蝦皮購物",
+  "message": "您的訂單付款將於30分鐘後逾期取消，請盡速完成付款",
+  "label": "urgent",
+  "split": "train",
+  "probs": {
+   "urgent": 0.9195,
+   "normal": 0.0593,
+   "low": 0.0212
+  },
+  "pred": "urgent"
+ },
+ {
+  "sender": "組長阿凱",
+  "message": "各位！！報告今晚11點前一定要上傳到雲端，不然教授會扣分😱",
+  "label": "urgent",
+  "split": "train",
+  "probs": {
+   "urgent": 0.9631,
+   "normal": 0.0185,
+   "low": 0.0185
+  },
+  "pred": "urgent"
+ },
+ {
+  "sender": "外送員阿成",
+  "message": "我在大門口了，警衛不讓我進，你下來拿一下喔",
+  "label": "urgent",
+  "split": "train",
+  "probs": {
+   "urgent": 0.9608,
+   "normal": 0.0217,
+   "low": 0.0175
+  },
+  "pred": "urgent"
+ },
+ {
+  "sender": "廣告帳號",
+  "message": "恭喜您中獎！快來領取免費貼圖組，名額有限",
+  "label": "low",
+  "split": "test",
+  "probs": {
+   "urgent": 0.0249,
+   "normal": 0.046,
+   "low": 0.9291
+  },
+  "pred": "low"
+ },
+ {
+  "sender": "房東陳太太",
+  "message": "我現在在你們門口，要進去看水管，麻煩開個門",
+  "label": "urgent",
+  "split": "test",
+  "probs": {
+   "urgent": 0.9651,
+   "normal": 0.0212,
+   "low": 0.0136
+  },
+  "pred": "urgent"
+ },
+ {
+  "sender": "同事小美",
+  "message": "午休完要不要一起去討論那個新功能的流程？大概半小時就好",
+  "label": "normal",
+  "split": "test",
+  "probs": {
+   "urgent": 0.1144,
+   "normal": 0.8512,
+   "low": 0.0344
+  },
+  "pred": "normal"
+ },
+ {
+  "sender": "客戶王經理",
+  "message": "請問下週有空陪我們做一次產品說明嗎？時間你們看哪天方便",
+  "label": "normal",
+  "split": "test",
+  "probs": {
+   "urgent": 0.0317,
+   "normal": 0.9358,
+   "low": 0.0325
+  },
+  "pred": "normal"
+ },
+ {
+  "sender": "系辦助理",
+  "message": "溫馨提醒：系辦下週三下午休息半天，造成不便敬請見諒",
+  "label": "low",
+  "split": "test",
+  "probs": {
+   "urgent": 0.0354,
+   "normal": 0.3986,
+   "low": 0.5659
+  },
+  "pred": "low"
+ },
+ {
+  "sender": "同事阿德",
+  "message": "那個，伺服器好像怪怪的",
+  "label": "urgent",
+  "split": "test",
+  "probs": {
+   "urgent": 0.1013,
+   "normal": 0.1186,
+   "low": 0.7801
+  },
+  "pred": "low"
+ },
+ {
+  "sender": "中信銀行通知",
+  "message": "刷卡滿額送好禮，詳情請見活動網頁，名額有限",
+  "label": "low",
+  "split": "test",
+  "probs": {
+   "urgent": 0.0147,
+   "normal": 0.0619,
+   "low": 0.9234
+  },
+  "pred": "low"
+ },
+ {
+  "sender": "客戶王經理",
+  "message": "出貨單的數量填錯了，貨車現在已經在路上，請馬上確認",
+  "label": "urgent",
+  "split": "test",
+  "probs": {
+   "urgent": 0.9562,
+   "normal": 0.0282,
+   "low": 0.0156
+  },
+  "pred": "urgent"
+ },
+ {
+  "sender": "小美",
+  "message": "週末想去陽明山走走，你有推薦的路線嗎",
+  "label": "normal",
+  "split": "test",
+  "probs": {
+   "urgent": 0.0178,
+   "normal": 0.8177,
+   "low": 0.1645
+  },
+  "pred": "normal"
+ },
+ {
+  "sender": "同事小美",
+  "message": "啊啊啊週一好累喔，好想放假🥲",
+  "label": "low",
+  "split": "test",
+  "probs": {
+   "urgent": 0.0177,
+   "normal": 0.0646,
+   "low": 0.9177
+  },
+  "pred": "low"
+ },
+ {
+  "sender": "Uber Eats外送員",
+  "message": "您的外送員已抵達，請於3分鐘內取餐，逾時將取消訂單",
+  "label": "urgent",
+  "split": "test",
+  "probs": {
+   "urgent": 0.9501,
+   "normal": 0.0358,
+   "low": 0.0141
+  },
+  "pred": "urgent"
+ },
+ {
+  "sender": "客戶陳小姐",
+  "message": "合約我們這邊今天一定要簽，請問可以現在寄電子檔過來嗎",
+  "label": "urgent",
+  "split": "test",
+  "probs": {
+   "urgent": 0.1622,
+   "normal": 0.8092,
+   "low": 0.0286
+  },
+  "pred": "normal"
+ },
+ {
+  "sender": "foodpanda",
+  "message": "您有一張折價券即將到期，點擊領取",
+  "label": "low",
+  "split": "test",
+  "probs": {
+   "urgent": 0.0522,
+   "normal": 0.3136,
+   "low": 0.6343
+  },
+  "pred": "low"
+ },
+ {
+  "sender": "系辦助理",
+  "message": "獎學金申請今天17:00截止，文件還缺一份在學證明，請盡快補件",
+  "label": "urgent",
+  "split": "test",
+  "probs": {
+   "urgent": 0.8558,
+   "normal": 0.1186,
+   "low": 0.0257
+  },
+  "pred": "urgent"
+ },
+ {
+  "sender": "室友阿豪",
+  "message": "你昨天有看球賽嗎？最後那球太扯了吧",
+  "label": "low",
+  "split": "test",
+  "probs": {
+   "urgent": 0.1212,
+   "normal": 0.0582,
+   "low": 0.8206
+  },
+  "pred": "low"
+ },
+ {
+  "sender": "房東陳太太",
+  "message": "下週三下午我找師傅來檢查熱水器，你方便嗎",
+  "label": "normal",
+  "split": "test",
+  "probs": {
+   "urgent": 0.9153,
+   "normal": 0.0683,
+   "low": 0.0164
+  },
+  "pred": "urgent"
+ },
+ {
+  "sender": "助教小林",
+  "message": "補考名單有你，時間是明天8點，沒到就算零分喔",
+  "label": "urgent",
+  "split": "test",
+  "probs": {
+   "urgent": 0.9381,
+   "normal": 0.0347,
+   "low": 0.0271
+  },
+  "pred": "urgent"
+ },
+ {
+  "sender": "室友阿豪",
+  "message": "今天學餐的雞腿飯真的難吃，大家小心",
+  "label": "low",
+  "split": "test",
+  "probs": {
+   "urgent": 0.0288,
+   "normal": 0.0307,
+   "low": 0.9405
+  },
+  "pred": "low"
+ },
+ {
+  "sender": "隔壁組Amy",
+  "message": "我養的貓今天又打翻咖啡了😹",
+  "label": "low",
+  "split": "test",
+  "probs": {
+   "urgent": 0.0463,
+   "normal": 0.041,
+   "low": 0.9127
+  },
+  "pred": "low"
+ },
+ {
+  "sender": "小凱",
+  "message": "兄弟救我，我機車鑰匙鎖在車廂裡人在北車，你有備用鑰匙嗎",
+  "label": "urgent",
+  "split": "test",
+  "probs": {
+   "urgent": 0.9545,
+   "normal": 0.0264,
+   "low": 0.0191
+  },
+  "pred": "urgent"
+ },
+ {
+  "sender": "大學同學群",
+  "message": "同學會時間大家投一下，11月底還是12月初？",
+  "label": "normal",
+  "split": "test",
+  "probs": {
+   "urgent": 0.0278,
+   "normal": 0.9055,
+   "low": 0.0667
+  },
+  "pred": "normal"
+ },
+ {
+  "sender": "小凱",
+  "message": "借我你的露營帳篷，下個月要用，可以嗎",
+  "label": "normal",
+  "split": "test",
+  "probs": {
+   "urgent": 0.0421,
+   "normal": 0.9125,
+   "low": 0.0453
+  },
+  "pred": "normal"
+ },
+ {
+  "sender": "房東陳太太",
+  "message": "下個月房租記得在5號前匯喔，帳號一樣",
+  "label": "normal",
+  "split": "test",
+  "probs": {
+   "urgent": 0.2134,
+   "normal": 0.743,
+   "low": 0.0436
+  },
+  "pred": "normal"
+ },
+ {
+  "sender": "媽媽",
+  "message": "你在哪？趕快回我電話！",
+  "label": "urgent",
+  "split": "test",
+  "probs": {
+   "urgent": 0.9587,
+   "normal": 0.0282,
+   "low": 0.0131
+  },
+  "pred": "urgent"
+ },
+ {
+  "sender": "隔壁組Amy",
+  "message": "年度旅遊的日期投票開了，這週內填一下就好",
+  "label": "normal",
+  "split": "test",
+  "probs": {
+   "urgent": 0.0303,
+   "normal": 0.9065,
+   "low": 0.0632
+  },
+  "pred": "normal"
+ },
+ {
+  "sender": "同事小美",
+  "message": "欸欸正式環境的資料庫好像壞了，使用者一直登不進去，快來看",
+  "label": "urgent",
+  "split": "test",
+  "probs": {
+   "urgent": 0.8889,
+   "normal": 0.0432,
+   "low": 0.0679
+  },
+  "pred": "urgent"
+ },
+ {
+  "sender": "客戶王經理",
+  "message": "隨時有空再看就好，不過合約最後期限是今天喔",
+  "label": "urgent",
+  "split": "test",
+  "probs": {
+   "urgent": 0.0368,
+   "normal": 0.885,
+   "low": 0.0782
+  },
+  "pred": "normal"
+ },
+ {
+  "sender": "原神活動",
+  "message": "新版本更新公告：登入即可領取原石×60，活動至11/30",
+  "label": "low",
+  "split": "test",
+  "probs": {
+   "urgent": 0.0189,
+   "normal": 0.0636,
+   "low": 0.9175
+  },
+  "pred": "low"
+ },
+ {
+  "sender": "室友阿傑",
+  "message": "這個月水電費我算一下，大概一人800，你月底前給我就好",
+  "label": "normal",
+  "split": "test",
+  "probs": {
+   "urgent": 0.057,
+   "normal": 0.9135,
+   "low": 0.0295
+  },
+  "pred": "normal"
+ },
+ {
+  "sender": "主管",
+  "message": "幫我查一下去年同期的銷售數字，下週例會要用",
+  "label": "normal",
+  "split": "test",
+  "probs": {
+   "urgent": 0.0216,
+   "normal": 0.9465,
+   "low": 0.0319
+  },
+  "pred": "normal"
+ },
+ {
+  "sender": "助教小林",
+  "message": "期末專題的評分標準我放在課程網站了，建議先看一下",
+  "label": "normal",
+  "split": "test",
+  "probs": {
+   "urgent": 0.0148,
+   "normal": 0.8832,
+   "low": 0.1019
+  },
+  "pred": "normal"
+ },
+ {
+  "sender": "籃球社",
+  "message": "本週六友誼賽報名，請於週四前回覆能不能到",
+  "label": "normal",
+  "split": "test",
+  "probs": {
+   "urgent": 0.1712,
+   "normal": 0.7586,
+   "low": 0.0701
+  },
+  "pred": "normal"
+ },
+ {
+  "sender": "阿豪",
+  "message": "欸我昨天夢到你要去當太空人XD",
+  "label": "low",
+  "split": "test",
+  "probs": {
+   "urgent": 0.3617,
+   "normal": 0.2083,
+   "low": 0.4299
+  },
+  "pred": "low"
+ },
+ {
+  "sender": "蝦皮購物",
+  "message": "您收藏的商品降價囉，現在只要$199",
+  "label": "low",
+  "split": "test",
+  "probs": {
+   "urgent": 0.0218,
+   "normal": 0.0877,
+   "low": 0.8905
+  },
+  "pred": "low"
+ },
+ {
+  "sender": "媽媽",
+  "message": "這週日回來吃飯嗎？我在想要買多少菜",
+  "label": "normal",
+  "split": "test",
+  "probs": {
+   "urgent": 0.0408,
+   "normal": 0.9138,
+   "low": 0.0454
+  },
+  "pred": "normal"
+ },
+ {
+  "sender": "系辦助理",
+  "message": "本系臉書專頁新增了畢業生分享，歡迎按讚追蹤",
+  "label": "low",
+  "split": "test",
+  "probs": {
+   "urgent": 0.0158,
+   "normal": 0.0803,
+   "low": 0.9039
+  },
+  "pred": "low"
+ },
+ {
+  "sender": "大學同學群",
+  "message": "有人要團購那家蛋糕嗎，不用急喔～",
+  "label": "low",
+  "split": "test",
+  "probs": {
+   "urgent": 0.0157,
+   "normal": 0.2944,
+   "low": 0.6898
+  },
+  "pred": "low"
+ },
+ {
+  "sender": "姊姊",
+  "message": "這個沙發你覺得灰色還是米色好看？不急慢慢想",
+  "label": "normal",
+  "split": "test",
+  "probs": {
+   "urgent": 0.0271,
+   "normal": 0.7942,
+   "low": 0.1787
+  },
+  "pred": "normal"
+ },
+ {
+  "sender": "玉山銀行",
+  "message": "偵測到您的帳戶有異常登入，已暫停轉帳功能，請盡快至App確認身分",
+  "label": "urgent",
+  "split": "test",
+  "probs": {
+   "urgent": 0.946,
+   "normal": 0.0366,
+   "low": 0.0175
+  },
+  "pred": "urgent"
+ },
+ {
+  "sender": "室友阿傑",
+  "message": "我剛剛抽到限定角色！！超歐的😭😭",
+  "label": "low",
+  "split": "test",
+  "probs": {
+   "urgent": 0.0134,
+   "normal": 0.0332,
+   "low": 0.9535
+  },
+  "pred": "low"
+ }
+]
