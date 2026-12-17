@@ -7,8 +7,22 @@ import pandas as pd
 
 BASE_DIR = Path(__file__).resolve().parent
 MODEL_PATH = BASE_DIR / "model" / "label_model.joblib"
-TEST_CSV_PATH = BASE_DIR / "test_data" / "test.csv"
-OUTPUT_CSV_PATH = BASE_DIR / "target_data" / "predictions.csv"
+TEST_CSV_PATH = BASE_DIR / "test_data" / "test.csv"  # <--之後要改成正確的資料來源
+
+#之後要改成資料要傳到的路徑
+OUTPUT_CSV_PATH = BASE_DIR.parent / "output_data"  # <--如果路徑有變的話，之後要改路徑
+OUTPUT_CSV_PATH_ALL = OUTPUT_CSV_PATH / "total" / "predictions.csv"  #包含所有資料，每次執行會覆寫
+OUTPUT_CSV_PATH_URGENT = OUTPUT_CSV_PATH / "urgent" / "urgent_message.csv"  #每次執行會在檔案後面添加
+OUTPUT_CSV_PATH_NORMAL = OUTPUT_CSV_PATH / "normal" / "normal_message.csv"  #每次執行會在檔案後面添加
+OUTPUT_CSV_PATH_LOW = OUTPUT_CSV_PATH / "low" / "low_message.csv"  #每次執行會在檔案後面添加
+
+# 預測出的 label -> 要追加寫入的檔案。
+# 鍵必須和訓練資料裡的 label 一致（訓練時 label 會轉成小寫，所以這裡也用小寫）
+LABEL_TO_PATH = {
+    "urgent": OUTPUT_CSV_PATH_URGENT,
+    "normal": OUTPUT_CSV_PATH_NORMAL,
+    "low": OUTPUT_CSV_PATH_LOW,
+}
 
 
 def normalize_text(value, lower=False) -> str:
@@ -16,6 +30,18 @@ def normalize_text(value, lower=False) -> str:
     s = unicodedata.normalize("NFKC", str(value))
     s = re.sub(r"\s+", " ", s).strip()
     return s.lower() if lower else s
+
+
+def append_csv(df: pd.DataFrame, path: Path) -> None:
+    """把 df 追加到 path 後面；檔案不存在或是空的才寫標題列。"""
+    path.parent.mkdir(parents=True, exist_ok=True)
+    if path.exists() and path.stat().st_size > 0:
+        # 已有舊檔：欄位順序對齊舊檔，避免欄位錯位
+        old_columns = pd.read_csv(path, nrows=0, encoding="utf-8-sig").columns
+        df = df.reindex(columns=old_columns)
+        df.to_csv(path, mode="a", header=False, index=False, encoding="utf-8-sig")
+    else:
+        df.to_csv(path, mode="w", header=True, index=False, encoding="utf-8-sig")
 
 
 def main():
@@ -55,10 +81,27 @@ def main():
         probs = clf.predict_proba(X_test)
         test_df["confidence"] = probs.max(axis=1).round(4)
 
-    # 4. 輸出結果 CSV（先確保輸出資料夾存在）
-    OUTPUT_CSV_PATH.parent.mkdir(parents=True, exist_ok=True)
-    test_df.to_csv(OUTPUT_CSV_PATH, index=False, encoding="utf-8-sig")
-    print(f"預測完成，共 {len(test_df)} 筆，已輸出：{OUTPUT_CSV_PATH}")
+    # 4. 輸出結果 CSV
+    # 4-1. 總表：包含所有資料，每次執行覆寫
+    OUTPUT_CSV_PATH_ALL.parent.mkdir(parents=True, exist_ok=True)
+    test_df.to_csv(OUTPUT_CSV_PATH_ALL, index=False, encoding="utf-8-sig")
+    print(f"預測完成，共 {len(test_df)} 筆，總表已輸出：{OUTPUT_CSV_PATH_ALL}")
+
+    # 4-2. 依預測結果分流：每次執行追加到對應檔案後面
+    for label, path in LABEL_TO_PATH.items():
+        subset = test_df[test_df["predicted_label"] == label]
+        if subset.empty:
+            print(f"  {label}: 0 筆，略過")
+            continue
+        append_csv(subset, path)
+        print(f"  {label}: {len(subset)} 筆，已追加到 {path}")
+
+    # 預測出的 label 若不在分流表裡（例如 label 名稱不一致），提醒使用者
+    unrouted = test_df[~test_df["predicted_label"].isin(LABEL_TO_PATH.keys())]
+    if not unrouted.empty:
+        labels = sorted(unrouted["predicted_label"].unique())
+        print(f"[警告] {len(unrouted)} 筆預測為 {labels}，不在分流表中，只存在總表。"
+              f"請檢查 LABEL_TO_PATH 的名稱是否和訓練資料的 label 一致。")
 
 
 if __name__ == "__main__":

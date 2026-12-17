@@ -1,0 +1,41 @@
+﻿sender,message,predicted_label,confidence
+帶隊老師,學校今天臨時宣布停課，你正在前往山區實習，請先聯絡帶隊老師。,urgent,0.802
+國泰世華,信用卡剛被刷了一筆你沒買的東西，卡片先暫停使用比較安全。,urgent,0.7087
+Tech Lead Sarah,Production API is returning 502 errors and checkout is down for all users. Please join the incident call right now.,urgent,0.8047
+國泰世華,銀行通知本期信用卡帳單已寄出，月底前繳清即可,urgent,0.9296
+獎學金承辦人,今天是獎學金補件最後一天，缺成績單就會失去申請資格。,urgent,0.6335
+清心福全,飲料折價券已送達，請領取,urgent,0.6825
+團購主揪,團購訂單半小時後鎖單，你已付款但收件地址少了門牌號碼。,urgent,0.3814
+Uber Eats,主旨：今晚宵夜想吃點什麼？輸入優惠碼現折 100 元。忙碌了一整天辛苦了，即日起至本週日止，訂購指定合作餐廳滿額並輸入指定優惠序號即可享有折扣，立即開啟 App 探索附近熱門美食與人氣手搖飲店。,urgent,0.7458
+HR Department,Please fill out your preferred internship shift schedule for next month and reply by this Friday afternoon.,urgent,0.7518
+同事阿德,同事寄了 PR 給你，這週有空時幫忙看一下修改內容。,urgent,0.4926
+主管,主管說今天16:00前要送合約，金額欄位寫錯了，請先修正。,urgent,0.9259
+朋友阿哲,我剛換了大頭貼，顏色是不是太亮？,urgent,0.5701
+jackis,我都沒讀書完蛋了,urgent,0.6598
+Medium Daily Digest,Top stories for you today: 5 Python tricks for cleaner pandas code and data visualization tips.,urgent,0.4418
+未知號碼,你爸在我手裡，不要告訴警察，到我指定的地點帶一百萬現金過來,urgent,0.8376
+店長,你今天早上的打工班次已開始，店裡現在只有一個人，請回覆何時到。,urgent,0.7703
+專題組長,這週小組討論的逐字稿有空先整理，週末前上傳即可。,urgent,0.5434
+室友,室友傳訊說瓦斯爐還開著，現在宿舍沒有人，請馬上找管理員。,urgent,0.7025
+長榮航空通知,主旨：航班登機門變更與最後登機提醒。旅客您好，您今日搭乘前往東京成田之班機因調度因素，登機門已臨時由 C3 更改為 D7，目前現場已進入最後登機階段，請您收到通知後立即前往新登機門辦理登機手續。,urgent,0.9535
+房東,租屋處的門鎖壞了，門現在關不起來，請你馬上聯絡我。,urgent,0.8475
+帶隊老師,學校今天臨時宣布停課，你正在前往山區實習，請先聯絡帶隊老師。,urgent,0.802
+國泰世華,信用卡剛被刷了一筆你沒買的東西，卡片先暫停使用比較安全。,urgent,0.7087
+Tech Lead Sarah,Production API is returning 502 errors and checkout is down for all users. Please join the incident call right now.,urgent,0.8047
+國泰世華,銀行通知本期信用卡帳單已寄出，月底前繳清即可,urgent,0.9296
+獎學金承辦人,今天是獎學金補件最後一天，缺成績單就會失去申請資格。,urgent,0.6335
+清心福全,飲料折價券已送達，請領取,urgent,0.6825
+團購主揪,團購訂單半小時後鎖單，你已付款但收件地址少了門牌號碼。,urgent,0.3814
+Uber Eats,主旨：今晚宵夜想吃點什麼？輸入優惠碼現折 100 元。忙碌了一整天辛苦了，即日起至本週日止，訂購指定合作餐廳滿額並輸入指定優惠序號即可享有折扣，立即開啟 App 探索附近熱門美食與人氣手搖飲店。,urgent,0.7458
+HR Department,Please fill out your preferred internship shift schedule for next month and reply by this Friday afternoon.,urgent,0.7518
+同事阿德,同事寄了 PR 給你，這週有空時幫忙看一下修改內容。,urgent,0.4926
+主管,主管說今天16:00前要送合約，金額欄位寫錯了，請先修正。,urgent,0.9259
+朋友阿哲,我剛換了大頭貼，顏色是不是太亮？,urgent,0.5701
+jackis,我都沒讀書完蛋了,urgent,0.6598
+Medium Daily Digest,Top stories for you today: 5 Python tricks for cleaner pandas code and data visualization tips.,urgent,0.4418
+未知號碼,你爸在我手裡，不要告訴警察，到我指定的地點帶一百萬現金過來,urgent,0.8376
+店長,你今天早上的打工班次已開始，店裡現在只有一個人，請回覆何時到。,urgent,0.7703
+專題組長,這週小組討論的逐字稿有空先整理，週末前上傳即可。,urgent,0.5434
+室友,室友傳訊說瓦斯爐還開著，現在宿舍沒有人，請馬上找管理員。,urgent,0.7025
+長榮航空通知,主旨：航班登機門變更與最後登機提醒。旅客您好，您今日搭乘前往東京成田之班機因調度因素，登機門已臨時由 C3 更改為 D7，目前現場已進入最後登機階段，請您收到通知後立即前往新登機門辦理登機手續。,urgent,0.9535
+房東,租屋處的門鎖壞了，門現在關不起來，請你馬上聯絡我。,urgent,0.8475
