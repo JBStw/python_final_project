@@ -1,5 +1,0 @@
-﻿text,predicted_priority,confidence
-正式環境資料庫連線逾時，緊急處理,high,0.9063
-忘記密碼怎麼重設,low,0.6557
-客服信箱回覆速度可以再快一點,low,0.9981
-連線後一直閃退,high,0.5226
