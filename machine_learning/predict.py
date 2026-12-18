@@ -7,17 +7,15 @@ import pandas as pd
 
 BASE_DIR = Path(__file__).resolve().parent
 MODEL_PATH = BASE_DIR / "model" / "label_model.joblib"
-TEST_CSV_PATH = BASE_DIR / "test_data" / "test.csv"  # <--之後要改成正確的資料來源
+TEST_CSV_PATH = BASE_DIR.parent / "output_data" / "email" / "email.csv"
 
-#之後要改成資料要傳到的路徑
-OUTPUT_CSV_PATH = BASE_DIR.parent / "output_data"  # <--如果路徑有變的話，之後要改路徑
-OUTPUT_CSV_PATH_ALL = OUTPUT_CSV_PATH / "total" / "predictions.csv"  #包含所有資料，每次執行會覆寫
-OUTPUT_CSV_PATH_URGENT = OUTPUT_CSV_PATH / "urgent" / "urgent_message.csv"  #每次執行會在檔案後面添加
-OUTPUT_CSV_PATH_NORMAL = OUTPUT_CSV_PATH / "normal" / "normal_message.csv"  #每次執行會在檔案後面添加
-OUTPUT_CSV_PATH_LOW = OUTPUT_CSV_PATH / "low" / "low_message.csv"  #每次執行會在檔案後面添加
+OUTPUT_CSV_PATH = BASE_DIR.parent / "output_data"
+OUTPUT_CSV_PATH_ALL = OUTPUT_CSV_PATH / "total" / "predictions.csv"         # 包含所有資料，每次執行覆寫
+OUTPUT_CSV_PATH_URGENT = OUTPUT_CSV_PATH / "urgent" / "urgent_message.csv"  # 每次執行追加
+OUTPUT_CSV_PATH_NORMAL = OUTPUT_CSV_PATH / "normal" / "normal_message.csv"  # 每次執行追加
+OUTPUT_CSV_PATH_LOW = OUTPUT_CSV_PATH / "low" / "low_message.csv"           # 每次執行追加
 
-# 預測出的 label -> 要追加寫入的檔案。
-# 鍵必須和訓練資料裡的 label 一致（訓練時 label 會轉成小寫，所以這裡也用小寫）
+# 預測出的 label -> 要追加寫入的檔案（鍵必須與訓練資料小寫 label 一致）
 LABEL_TO_PATH = {
     "urgent": OUTPUT_CSV_PATH_URGENT,
     "normal": OUTPUT_CSV_PATH_NORMAL,
@@ -26,22 +24,39 @@ LABEL_TO_PATH = {
 
 
 def normalize_text(value, lower=False) -> str:
-    #必須和 train.py 的清理方式完全一致，否則特徵會對不上。
+    # 必須和 train.py 的清理方式完全一致，否則特徵會對不上。
     s = unicodedata.normalize("NFKC", str(value))
     s = re.sub(r"\s+", " ", s).strip()
     return s.lower() if lower else s
 
 
-def append_csv(df: pd.DataFrame, path: Path) -> None:
-    """把 df 追加到 path 後面；檔案不存在或是空的才寫標題列。"""
+def append_csv(df: pd.DataFrame, path: Path) -> int:
+    """把 df 追加到 path 後面；若含 id 欄位則自動略過已存在資料，並回傳實際寫入筆數。"""
     path.parent.mkdir(parents=True, exist_ok=True)
-    if path.exists() and path.stat().st_size > 0:
-        # 已有舊檔：欄位順序對齊舊檔，避免欄位錯位
-        old_columns = pd.read_csv(path, nrows=0, encoding="utf-8-sig").columns
+    is_empty = (not path.exists()) or (path.stat().st_size == 0)
+    if not is_empty:
+        # 處理只有 BOM 或空白字元的空檔案
+        is_empty = not path.read_text(encoding="utf-8-sig").strip()
+
+    if not is_empty:
+        old_df = pd.read_csv(path, dtype=str, encoding="utf-8-sig")
+        old_columns = old_df.columns
+        if "id" in old_columns and "id" in df.columns:
+            existing_ids = set(old_df["id"].dropna())
+            df = df[~df["id"].isin(existing_ids)]
+            if df.empty:
+                return 0
+        elif "id" in df.columns and "id" not in old_columns:
+            print(
+                f"  [警告] {path.name} 的舊檔沒有 id 欄位，無法依 id 去重，"
+                "且新資料的 id 等欄位會被對齊舊檔而略過。"
+            )
         df = df.reindex(columns=old_columns)
         df.to_csv(path, mode="a", header=False, index=False, encoding="utf-8-sig")
+        return len(df)
     else:
         df.to_csv(path, mode="w", header=True, index=False, encoding="utf-8-sig")
+        return len(df)
 
 
 def main():
@@ -58,11 +73,20 @@ def main():
     vectorizer = bundle["vectorizer"]
     clf = bundle["model"]
 
-    # 2. 讀取 test.csv（需要 sender、message 兩欄；label 欄位有的話會保留，方便對照）
-    test_df = pd.read_csv(TEST_CSV_PATH, dtype=str)
+    # 2. 讀取 email.csv（需要 sender、message 兩欄）
+    try:
+        test_df = pd.read_csv(TEST_CSV_PATH, dtype=str, encoding="utf-8-sig")
+    except pd.errors.EmptyDataError:
+        print("email.csv 為空白檔，略過預測。")
+        return
+
+    if test_df.empty:
+        print("email.csv 沒有待預測的信件，略過預測。")
+        return
+
     missing = [c for c in ["sender", "message"] if c not in test_df.columns]
     if missing:
-        raise ValueError(f"test.csv 缺少欄位：{missing}，請確認欄位名稱。")
+        raise ValueError(f"email.csv 缺少欄位：{missing}，請確認欄位名稱。")
 
     # 保留原始資料列；另建一份清理過的副本給模型使用
     features = pd.DataFrame(
@@ -82,26 +106,34 @@ def main():
         test_df["confidence"] = probs.max(axis=1).round(4)
 
     # 4. 輸出結果 CSV
-    # 4-1. 總表：包含所有資料，每次執行覆寫
+    # 4-1. 總表：包含本次抓取的所有資料，每次執行覆寫
     OUTPUT_CSV_PATH_ALL.parent.mkdir(parents=True, exist_ok=True)
     test_df.to_csv(OUTPUT_CSV_PATH_ALL, index=False, encoding="utf-8-sig")
     print(f"預測完成，共 {len(test_df)} 筆，總表已輸出：{OUTPUT_CSV_PATH_ALL}")
 
-    # 4-2. 依預測結果分流：每次執行追加到對應檔案後面
+    # 4-2. 依預測結果分流：每次執行追加到對應檔案後面（依 id 去重）
     for label, path in LABEL_TO_PATH.items():
         subset = test_df[test_df["predicted_label"] == label]
         if subset.empty:
             print(f"  {label}: 0 筆，略過")
             continue
-        append_csv(subset, path)
-        print(f"  {label}: {len(subset)} 筆，已追加到 {path}")
+        added = append_csv(subset, path)
+        skipped = len(subset) - added
+        if added == 0:
+            print(f"  {label}: 新增 0 筆（略過 {skipped} 筆重複）")
+        elif skipped > 0:
+            print(f"  {label}: 新增 {added} 筆（略過 {skipped} 筆重複），已追加到 {path}")
+        else:
+            print(f"  {label}: 新增 {added} 筆，已追加到 {path}")
 
     # 預測出的 label 若不在分流表裡（例如 label 名稱不一致），提醒使用者
     unrouted = test_df[~test_df["predicted_label"].isin(LABEL_TO_PATH.keys())]
     if not unrouted.empty:
         labels = sorted(unrouted["predicted_label"].unique())
-        print(f"[警告] {len(unrouted)} 筆預測為 {labels}，不在分流表中，只存在總表。"
-              f"請檢查 LABEL_TO_PATH 的名稱是否和訓練資料的 label 一致。")
+        print(
+            f"[警告] {len(unrouted)} 筆預測為 {labels}，不在分流表中，只存在總表。"
+            "請檢查 LABEL_TO_PATH 的名稱是否和訓練資料的 label 一致。"
+        )
 
 
 if __name__ == "__main__":

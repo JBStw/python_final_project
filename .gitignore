@@ -1,4 +1,9 @@
 credentials.json
 token.json
-output_data/
-email/email_API/
+machine_learning/email_API/
+output_data/email/email.csv
+output_data/email/seen_ids.txt
+output_data/total/predictions.csv
+output_data/urgent/urgent_message.csv
+output_data/normal/normal_message.csv
+output_data/low/low_message.csv
