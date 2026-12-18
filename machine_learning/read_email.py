@@ -21,7 +21,7 @@ TOKEN_FILE = BASE_DIR / "email_API" / "token.json"
 
 # ===== 參數設定 =====
 SCOPES = ["https://www.googleapis.com/auth/gmail.readonly"]
-MAX_RESULTS = 10         # 最多抓幾封新信
+MAX_RESULTS = 30         # 最多抓幾封新信
 QUERY = "is:inbox"       # 想限制範圍可改 "is:inbox is:unread" 或 "is:inbox newer_than:2d"
 FETCH_BODY = True        # True = 抓完整內文；False = 只用摘要
 SKIP_SEEN = True         # True = 跳過以前抓過的信（注意：若收件匣還有舊信會繼續往後翻頁）

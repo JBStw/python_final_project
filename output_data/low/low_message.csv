@@ -1,35 +1,8 @@
-﻿sender,message,predicted_label,confidence
-室友,有人想看我新買的手機桌布嗎？,low,0.9313
-網購平台,商城今天公布滿額免運活動，不需要確認訂單。,low,0.3747
-同學小宇,你上次借我的雨傘還在我這，哪天碰面再拿。,low,0.8314
-女友,沒關係，你可以再讓我等一個小時看看,low,0.6088
-室友,我今天午餐吃了咖哩飯，還不錯耶。,low,0.9015
-服飾店,服飾店寄來秋季穿搭推薦，內有商品照片。,low,0.9493
-社團學長,社團學長分享一個免費桌面背景下載站。,low,0.7254
-同學小宇,這張迷因圖好像你上課的表情哈哈。,low,0.928
-人資部,公司新人的培訓文件已更新，月底前有空閱讀即可。,low,0.6488
-蛋糕店,限時三小時的蛋糕優惠，售完就沒有囉。,low,0.7187
-朋友阿哲,大家快看這張貓咪睡著的照片，真的太可愛了。,low,0.9333
-室友,有人想看我新買的手機桌布嗎？,low,0.9313
-網購平台,商城今天公布滿額免運活動，不需要確認訂單。,low,0.3747
-同學小宇,你上次借我的雨傘還在我這，哪天碰面再拿。,low,0.8314
-女友,沒關係，你可以再讓我等一個小時看看,low,0.6088
-室友,我今天午餐吃了咖哩飯，還不錯耶。,low,0.9015
-服飾店,服飾店寄來秋季穿搭推薦，內有商品照片。,low,0.9493
-社團學長,社團學長分享一個免費桌面背景下載站。,low,0.7254
-同學小宇,這張迷因圖好像你上課的表情哈哈。,low,0.928
-人資部,公司新人的培訓文件已更新，月底前有空閱讀即可。,low,0.6488
-蛋糕店,限時三小時的蛋糕優惠，售完就沒有囉。,low,0.7187
-朋友阿哲,大家快看這張貓咪睡著的照片，真的太可愛了。,low,0.9333
-室友,有人想看我新買的手機桌布嗎？,low,0.9313
-網購平台,商城今天公布滿額免運活動，不需要確認訂單。,low,0.3747
-同學小宇,你上次借我的雨傘還在我這，哪天碰面再拿。,low,0.8314
-女友,沒關係，你可以再讓我等一個小時看看,low,0.6088
-室友,我今天午餐吃了咖哩飯，還不錯耶。,low,0.9015
-服飾店,服飾店寄來秋季穿搭推薦，內有商品照片。,low,0.9493
-社團學長,社團學長分享一個免費桌面背景下載站。,low,0.7254
-同學小宇,這張迷因圖好像你上課的表情哈哈。,low,0.928
-人資部,公司新人的培訓文件已更新，月底前有空閱讀即可。,low,0.6488
-蛋糕店,限時三小時的蛋糕優惠，售完就沒有囉。,low,0.7187
-朋友阿哲,大家快看這張貓咪睡著的照片，真的太可愛了。,low,0.9333
-korea moos,"主旨：恭喜您升級為 korea moos 的 銀卡 NEW CARD!。陳宥宏 您好, 我們很高興通知您，您現已升級為korea moos的銀卡 NEW CARD! 謝謝您一直以來對korea moos的支持，祝 購物愉快！ 立即登入購物",low,0.7538
+﻿id,thread_id,from,sender,to,subject,date,labels,snippet,body,message,predicted_label,confidence
+1a28989c2bccbd5f,1a28989c2bccbd5f,"""薩摩耶很讚"" <egg.10203434@gmail.com>",薩摩耶很讚,alexchen960418@gmail.com,好厲害,"Fri, 18 Dec 2026 22:23:44 +0800","UNREAD,IMPORTANT,CATEGORY_PERSONAL,INBOX",電神好電 可以分我一半考試分數嗎:),電神好電 可以分我一半考試分數嗎:),主旨：好厲害。電神好電 可以分我一半考試分數嗎:),low,0.6665
+1a2898715e2a7eb5,1a2898715e2a7eb5,"""薩摩耶很讚"" <egg.10203434@gmail.com>",薩摩耶很讚,alexchen960418@gmail.com,火速前來,"Fri, 18 Dec 2026 22:20:49 +0800","UNREAD,CATEGORY_PERSONAL,INBOX",救救我救救我我沒帶鑰匙進不了門了,救救我救救我我沒帶鑰匙進不了門了,主旨：火速前來。救救我救救我我沒帶鑰匙進不了門了,low,0.4736
+1a2896d374f3d8b4,1a2896d374f3d8b4,"""詹秉順"" <sert85623@gmail.com>",詹秉順,alexchen960418@gmail.com,嗨,"Fri, 18 Dec 2026 21:52:33 +0800","UNREAD,IMPORTANT,CATEGORY_PERSONAL,INBOX",晚餐想吃什麼你有想法嗎? 好久沒吃學校對面那家,晚餐想吃什麼你有想法嗎? 好久沒吃學校對面那家,主旨：嗨。晚餐想吃什麼你有想法嗎? 好久沒吃學校對面那家,low,0.4855
+1a28949ab71bcaae,1a28949ab71bcaae,"""許恆睿"" <dhjh110328@gmail.com>",許恆睿,alexchen960418@gmail.com,好電是陳電神,"Fri, 18 Dec 2026 21:13:44 +0800","UNREAD,IMPORTANT,CATEGORY_PERSONAL,INBOX",好電是陳電神,好電是陳電神,主旨：好電是陳電神。好電是陳電神,low,0.7392
+1a288d6c796ebdd3,1a288d6c796ebdd3,AtCoder System Mail <noreply@atcoder.jp>,AtCoder System Mail,alexchen960418@gmail.com,UNIQUE VISION Programming Contest 2026 (ChristmasAtCoder Beginner Contest 489) Announcement,"Fri, 18 Dec 2026 11:08:26 +0000","UNREAD,CATEGORY_UPDATES,INBOX",We will hold UNIQUE VISION Programming Contest 2026 (ChristmasAtCoder Beginner Contest 489). - Contest URL: - Start Time:,"We will hold UNIQUE VISION Programming Contest 2026 (ChristmasAtCoder Beginner Contest 489). - Contest URL: - Start Time: - Duration: 100 minutes - Writer: MMNMM, Nyaan, vwxyz, KumaTachiRen - Tester: kyopro_friends, mechanicalpenciI - Rated range: ~ 1999 - The point values: 100-200-300-400-450-525-625 We are looking forward to your participation! - How to Unsubscribe Email Newsletters 1: First, please sign in => 2: Clear all ""Notification settings"" from => ----- AtCoder Development Team ----- このメールの配信を停止されたい場合は、以下のリンクをクリックしてください。 If you wish to unsubscribe from this mailing list, please click the link below. 購読解除 / Unsubscribe:","主旨：UNIQUE VISION Programming Contest 2026 (ChristmasAtCoder Beginner Contest 489) Announcement。We will hold UNIQUE VISION Programming Contest 2026 (ChristmasAtCoder Beginner Contest 489). - Contest URL: - Start Time: - Duration: 100 minutes - Writer: MMNMM, ...  to unsubscribe from this mailing list, please click the link below. 購読解除 / Unsubscribe:",low,0.4836
+1a286b4f14e4ddc1,1a286b4f14e4ddc1,korea moos <notify@shopline.com>,korea moos,alexchen960418@gmail.com,恭喜您升級為 korea moos 的 銀卡 NEW CARD!,"Fri, 18 Dec 2026 01:12:14 +0000","UNREAD,CATEGORY_UPDATES,INBOX","恭喜您升級為 korea moos 的 銀卡 NEW CARD! 陳宥宏 您好, 我們很高興通知您，您現已升級為korea moos的銀卡 NEW CARD! 謝謝您一直以來對korea moos的支持，祝 購物愉快！ 立即登入購物","恭喜您升級為 korea moos 的 銀卡 NEW CARD! 陳宥宏 您好, 我們很高興通知您，您現已升級為korea moos的銀卡 NEW CARD! 謝謝您一直以來對korea moos的支持，祝 購物愉快！ 立即登入購物","主旨：恭喜您升級為 korea moos 的 銀卡 NEW CARD!。陳宥宏 您好, 我們很高興通知您，您現已升級為korea moos的銀卡 NEW CARD! 謝謝您一直以來對korea moos的支持，祝 購物愉快！ 立即登入購物",low,0.7538
+1a281e00341307e5,1a281e00341307e5,korea moos <orders@shopline.com>,korea moos,alexchen960418@gmail.com,[korea moos] #20261213061142004 送貨狀態 更新為: 已取貨,"Thu, 17 Dec 2026 02:41:10 +0000","IMPORTANT,CATEGORY_UPDATES,INBOX",[korea moos] #20261213061142004 送貨狀態 更新為: 已取貨 訂單狀態為：處理中 付款狀態為：已付款 送貨狀態為：已取貨 有關訂單的查詢或要聯絡korea moos，請登入以下連結。如果還未設立帳戶，請按「忘記密碼」設立你的帳戶。 訂單連結 訂單日期 2026-12-13 14:11PM GMT+08:00 訂單號碼 20261213061142004 訂單狀態 處理中,"[korea moos] #20261213061142004 送貨狀態 更新為: 已取貨 訂單狀態為：處理中 付款狀態為：已付款 送貨狀態為：已取貨 有關訂單的查詢或要聯絡korea moos，請登入以下連結。如果還未設立帳戶，請按「忘記密碼」設立你的帳戶。 訂單連結 訂單日期 2026-12-13 14:11PM GMT+08:00 訂單號碼 20261213061142004 訂單狀態 處理中 商店 korea moos ( koreamoos.tw@gmail.com ) 訂購人 陳宥宏 ( alexchen960418@gmail.com ) 電話號碼 0903***107 請提供「收件人真實姓名」，以利物流公司聯絡與配送 陳宥宏 付款方式 7-11取貨付款 付款狀態 已付款 送貨方式 7-11 取貨付款 地址 陳宥宏 台灣 收件人 陳宥宏 收件人電話號碼 0903***107 收件門市代號 276834 收件門市名稱 竹林門市 貨件追蹤號碼 J61154822543 送貨狀態 已取貨 訂單詳情 BOXY極簡厚磅短版小高領長袖Tee 黑 M 1 x NT$580 NT$580 BOXY極簡厚磅短版小高領長袖Tee 白 M 1 x NT$580 NT$580 HSUxMOOS微廓形空氣打褶西裝褲 黑 L 1 x NT$790 NT$790 贈品 官網限定｜單筆滿＄299即贈品牌限定貼紙（款式贈完即自動改款，恕不另行通知） 1 x NT$0 NT$0 小計: NT$1,950 優惠折扣: -NT$261 折抵購物金: -NT$50 運費: NT$0 合計: NT$1,639 korea moos 您會收到這封電郵是由於您使用這個電郵地址在korea moos下了訂單。","主旨：[korea moos] #20261213061142004 送貨狀態 更新為: 已取貨。訂單狀態為：處理中 付款狀態為：已付款 送貨狀態為：已取貨 有關訂單的查詢或要聯絡korea moos，請登入以下連結。如果還未設立帳戶，請按「忘記密碼」設立你的帳戶。 訂單連結 訂單日期 2026-12-13 14:11PM GM ... $261 折抵購物金: -NT$50 運費: NT$0 合計: NT$1,639 korea moos 您會收到這封電郵是由於您使用這個電郵地址在korea moos下了訂單。",low,0.5382
