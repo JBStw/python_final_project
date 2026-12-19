@@ -25,7 +25,7 @@ from sklearn.metrics import classification_report
 from sklearn.model_selection import train_test_split
 
 BASE_DIR = Path(__file__).resolve().parent
-TRAIN_CSV_PATH = BASE_DIR.parent / "A2_message_data" / "train.csv"
+TRAIN_CSV_PATH = BASE_DIR / "train_data" / "train_v2.csv"
 MODEL_PATH = BASE_DIR / "model" / "label_model.joblib"
 
 REQUIRED_COLUMNS = ["sender", "message", "label"]
