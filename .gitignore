@@ -8,3 +8,5 @@ output_data/urgent/urgent_message.csv
 output_data/normal/normal_message.csv
 output_data/low/low_message.csv
 output_data/
+.venv/
+.idea/
