@@ -1,4 +1,5 @@
 import base64
+import csv
 import os
 import queue
 import re
@@ -11,14 +12,8 @@ from email.utils import parsedate_to_datetime
 from html import unescape
 from html.parser import HTMLParser
 from pathlib import Path
-from tkinter import filedialog, messagebox, scrolledtext, ttk
+from tkinter import filedialog, font as tkfont, messagebox, scrolledtext, ttk
 
-import pandas as pd
-from google.auth.exceptions import RefreshError
-from google.auth.transport.requests import Request
-from google.oauth2.credentials import Credentials
-from google_auth_oauthlib.flow import InstalledAppFlow
-from googleapiclient.discovery import build
 
 # ===== 路徑與參數設定（與 read_email.py / predict.py 對齊） =====
 BASE_DIR = Path(__file__).resolve().parent
@@ -57,12 +52,18 @@ QUERY_PRESETS = (
     "",
 )
 
+DEMO_DIR = OUTPUT_DATA_DIR / "demo"
+DEMO_NAMES = {"40": "原始測試集", "60": "示範測試集"}
+LABEL_NAMES = {"urgent": "緊急", "normal": "一般", "low": "低優先", "": "未分類"}
+DEMO_COLUMNS = ALL_COLUMNS + ["label"]
+
 SOURCE_OPTIONS = [
     ("email.csv (含對應分類)", EMAIL_OUTPUT, True),
     ("predictions.csv (本次總表)", PREDICTIONS_OUTPUT, False),
     ("urgent_message.csv (累計緊急)", URGENT_OUTPUT, False),
     ("normal_message.csv (累計一般)", NORMAL_OUTPUT, False),
     ("low_message.csv (累計低優先)", LOW_OUTPUT, False),
+
 ]
 
 LABEL_ORDER = {"urgent": 0, "normal": 1, "low": 2}
@@ -182,9 +183,20 @@ def _format_confidence(conf_str):
     if not s:
         return ""
     try:
-        return f"{float(s):.4f}"
+        return f"{float(s):.1%}"
     except ValueError:
         return s
+
+
+def _subject_or_preview(row):
+    """有主旨時顯示主旨，只有訊息的測試資料則顯示前 30 個字。"""
+    subject = row.get("subject", "").strip()
+    if subject:
+        return subject
+    message = " ".join(row.get("message", "").split())
+    if len(message) > 30:
+        return message[:30] + "…"
+    return message or "（無主旨與內文）"
 
 
 def _row_label_tag(label):
@@ -201,14 +213,8 @@ def _ensure_all_columns(rows):
 
 
 def _load_csv_rows(path, columns=ALL_COLUMNS):
-    try:
-        df = pd.read_csv(path, encoding="utf-8-sig", dtype=str).fillna("")
-    except pd.errors.EmptyDataError:
-        return []
-    for col in columns:
-        if col not in df.columns:
-            df[col] = ""
-    return df[columns].to_dict(orient="records")
+    with Path(path).open(encoding="utf-8-sig", newline="") as file:
+        return [{col: row.get(col) or "" for col in columns} for row in csv.DictReader(file)]
 
 
 def _attach_predictions(rows):
@@ -262,6 +268,12 @@ def _configure_treeview_colors(style):
 
 def get_service(status_cb=None):
     """取得已授權的 Gmail service；首次執行或權杖失效時會開瀏覽器要求授權。"""
+    from google.auth.exceptions import RefreshError
+    from google.auth.transport.requests import Request
+    from google.oauth2.credentials import Credentials
+    from google_auth_oauthlib.flow import InstalledAppFlow
+    from googleapiclient.discovery import build
+
     creds = None
     if TOKEN_FILE.exists():
         creds = Credentials.from_authorized_user_file(str(TOKEN_FILE), SCOPES)
@@ -416,12 +428,13 @@ def fetch_messages(
 
 def save_rows_to_csv(rows, output_path, columns=BASE_COLUMNS):
     Path(output_path).parent.mkdir(parents=True, exist_ok=True)
-    normalized = [{col: row.get(col, "") for col in columns} for row in rows]
-    df = pd.DataFrame(normalized, columns=columns)
-    df.to_csv(output_path, index=False, encoding="utf-8-sig")
+    with Path(output_path).open("w", encoding="utf-8-sig", newline="") as file:
+        writer = csv.DictWriter(file, fieldnames=columns, extrasaction="ignore")
+        writer.writeheader()
+        writer.writerows(rows)
 
 
-def run_predict_script():
+def run_predict_script(dataset=None):
     """以子程序執行 predict.py，確保與指令列行為完全一致。"""
     if not PREDICT_SCRIPT.exists():
         raise FileNotFoundError(f"找不到預測腳本：{PREDICT_SCRIPT}")
@@ -447,7 +460,10 @@ def run_predict_script():
     if os.name == "nt":
         kwargs["creationflags"] = subprocess.CREATE_NO_WINDOW
 
-    result = subprocess.run([str(python_exe), str(PREDICT_SCRIPT)], **kwargs)
+    command = [str(python_exe), str(PREDICT_SCRIPT)]
+    if dataset:
+        command.extend(["--demo", dataset])
+    result = subprocess.run(command, **kwargs)
     stdout = (result.stdout or "").strip()
     stderr = (result.stderr or "").strip()
     if result.returncode != 0:
@@ -459,9 +475,16 @@ def run_predict_script():
 class EmailFetcherGUI:
     def __init__(self, root):
         self.root = root
-        self.root.title("Gmail 信件抓取與分類檢視器")
-        self.root.geometry("1180x760")
-        self.root.minsize(920, 600)
+        self.root.title("訊息優先度分類系統")
+        width = min(1230, root.winfo_screenwidth() - 40)
+        height = min(800, root.winfo_screenheight() - 105)
+        self.root.geometry(f"{width}x{height}")
+        self.root.minsize(min(960, width), min(height, 600))
+        self.active_demo = None
+        self.only_errors = tk.BooleanVar(value=False)
+        self.score_var = tk.StringVar()
+        self.source_title = tk.StringVar(value="信件清單")
+        self._configure_style()
 
         self.all_rows = []
         self.item_to_row = {}
@@ -484,10 +507,12 @@ class EmailFetcherGUI:
         self.status_var = tk.StringVar(value="就緒")
 
         self.col_specs = [
-            ("predicted_label", "分類", 90, "center"),
-            ("confidence", "信心分數", 85, "center"),
+            ("predicted_label", "模型預測", 108, "center"),
+            ("confidence", "信心分數", 106, "center"),
+            ("label", "人工標註", 104, "center"),
+            ("match", "比對", 78, "center"),
             ("sender", "寄件者", 155, "w"),
-            ("subject", "主旨", 380, "w"),
+            ("subject", "主旨／內容預覽", 380, "w"),
             ("date", "日期", 200, "w"),
             ("labels", "Gmail 標籤", 140, "w"),
         ]
@@ -496,13 +521,63 @@ class EmailFetcherGUI:
         self._build_ui()
         self.filter_var.trace_add("write", lambda *_: self._refresh_tree())
         self.label_filter_var.trace_add("write", lambda *_: self._refresh_tree())
+        self.only_errors.trace_add("write", lambda *_: self._refresh_tree())
         self.load_selected_source(silent=True)
+        if not self.all_rows:
+            self._refresh_tree()
         self.root.after(100, self._poll_queue)
 
+    def _configure_style(self):
+        style = ttk.Style(self.root)
+        style.theme_use("clam")
+        family = "Microsoft JhengHei UI" if os.name == "nt" else "Noto Sans CJK TC"
+        normal = (family, -15)
+        bold = (family, -15, "bold")
+        self.body_font = (family, -17)
+        for name in ("TkDefaultFont", "TkTextFont", "TkHeadingFont"):
+            tkfont.nametofont(name).configure(family=family, size=-15)
+        self.root.configure(bg="#F4F6F9")
+        style.configure(".", font=normal, background="#F4F6F9", foreground="#26344C")
+        style.configure("TButton", padding=(9, 6), background="#FFFFFF", borderwidth=1)
+        style.configure("Header.TFrame", background="#24314A")
+        style.configure("Title.TLabel", background="#24314A", foreground="white",
+                        font=(family, -23, "bold"))
+        style.configure("Header.TButton", background="#394A68", foreground="white",
+                        padding=(13, 8), borderwidth=0, font=bold)
+        style.map("Header.TButton", background=[("disabled", "#4D5B71"),
+                  ("pressed", "#206A6B"), ("active", "#475F81"), ("selected", "#14756E")])
+        style.configure("Score.TLabel", foreground="#096A60", font=(family, -19, "bold"))
+        style.configure("Dataset.TLabel", font=(family, -18, "bold"))
+        style.configure("Treeview", rowheight=33, background="white", fieldbackground="white",
+                        borderwidth=0, font=normal)
+        style.configure("Treeview.Heading", background="#E2E8F0", font=bold, padding=6)
+        style.map("Treeview", background=[("selected", "#304868")],
+                  foreground=[("selected", "white")])
+        style.configure("TNotebook.Tab", padding=(14, 5))
+        style.map("TNotebook.Tab", background=[("selected", "white")])
+        style.configure("TEntry", padding=5)
+
     def _build_ui(self):
-        # 第一區：抓取與分類參數
-        param_frame = ttk.LabelFrame(self.root, text="抓取與分類設定", padding=8)
-        param_frame.pack(fill="x", padx=10, pady=(10, 4))
+        top = ttk.Frame(self.root, style="Header.TFrame", padding=(20, 14))
+        top.pack(fill="x")
+        ttk.Label(top, text="訊息優先度分類系統", style="Title.TLabel").pack(side="left")
+        self.demo_buttons = {}
+        for dataset in ("40", "60"):
+            button = ttk.Button(top, text=f"{DEMO_NAMES[dataset]}  {dataset} 筆",
+                                style="Header.TButton",
+                                command=lambda n=dataset: self.start_demo(n))
+            button.pack(side="left", padx=(16, 0))
+            self.demo_buttons[dataset] = button
+        self.settings_btn = ttk.Button(top, text="Gmail 與檔案", style="Header.TButton",
+                                       command=self._toggle_settings)
+        self.settings_btn.pack(side="right")
+        self.save_btn = ttk.Button(top, text="匯出 CSV", style="Header.TButton",
+                                   command=self.export_csv)
+        self.save_btn.pack(side="right", padx=10)
+
+        self.settings = ttk.Frame(self.root)
+        param_frame = ttk.LabelFrame(self.settings, text="Gmail 收信設定", padding=8)
+        param_frame.pack(fill="x", padx=14, pady=(8, 4))
 
         row0 = ttk.Frame(param_frame)
         row0.pack(fill="x", pady=(0, 4))
@@ -531,26 +606,26 @@ class EmailFetcherGUI:
             row1, text="抓取完整內文", variable=self.fetch_body_var
         ).pack(side="left", padx=(0, 12))
         ttk.Checkbutton(
-            row1, text="跳過已抓過的信 (seen_ids)", variable=self.skip_seen_var
+            row1, text="跳過已抓取信件", variable=self.skip_seen_var
         ).pack(side="left", padx=(0, 12))
         ttk.Checkbutton(
-            row1, text="抓取後自動覆寫 email.csv", variable=self.auto_save_var
+            row1, text="更新本機收件匣", variable=self.auto_save_var
         ).pack(side="left", padx=(0, 12))
         ttk.Checkbutton(
-            row1, text="抓取後自動分類 (predict.py)", variable=self.auto_classify_var
+            row1, text="收信後自動分類", variable=self.auto_classify_var
         ).pack(side="left")
 
         # 第二列：主要操作按鈕
-        action_frame = ttk.Frame(self.root)
+        action_frame = ttk.Frame(self.settings)
         action_frame.pack(fill="x", padx=10, pady=(2, 4))
 
         self.fetch_btn = ttk.Button(
-            action_frame, text="開始 / 重新抓取 Email", command=self.start_fetch
+            action_frame, text="收取 Gmail", command=self.start_fetch
         )
         self.fetch_btn.pack(side="left", padx=(0, 6))
 
         self.classify_btn = ttk.Button(
-            action_frame, text="執行分類 (predict.py)", command=self.start_classify
+            action_frame, text="分類本機信件", command=self.start_classify
         )
         self.classify_btn.pack(side="left", padx=(0, 12))
 
@@ -560,7 +635,7 @@ class EmailFetcherGUI:
             textvariable=self.source_var,
             values=[opt[0] for opt in SOURCE_OPTIONS],
             state="readonly",
-            width=26,
+            width=23,
         )
         self.source_combo.pack(side="left", padx=(0, 4))
 
@@ -569,36 +644,37 @@ class EmailFetcherGUI:
         )
         self.load_btn.pack(side="left", padx=(0, 12))
 
-        self.save_btn = ttk.Button(
-            action_frame, text="另存 CSV...", command=self.export_csv
-        )
-        self.save_btn.pack(side="left", padx=(0, 6))
-
         self.clear_seen_btn = ttk.Button(
-            action_frame, text="清除 seen_ids.txt", command=self.clear_seen_ids
+            action_frame, text="重設已讀取紀錄", command=self.clear_seen_ids
         )
         self.clear_seen_btn.pack(side="left")
 
-        # 第三列：分類篩選與關鍵字篩選
-        filter_frame = ttk.Frame(self.root)
-        filter_frame.pack(fill="x", padx=10, pady=(0, 6))
+        self.stats = ttk.Frame(self.root, padding=(20, 14, 20, 5))
+        self.stats.pack(fill="x")
+        ttk.Label(self.stats, textvariable=self.source_title, style="Dataset.TLabel").pack(side="left")
+        ttk.Label(self.stats, textvariable=self.summary_var).pack(side="left", padx=18)
+        ttk.Label(self.stats, textvariable=self.score_var, style="Score.TLabel").pack(side="right")
 
-        ttk.Label(filter_frame, text="分類篩選:").pack(side="left", padx=(0, 6))
+        filter_frame = ttk.Frame(self.root, padding=(18, 8, 18, 12))
+        filter_frame.pack(fill="x")
         for opt in LABEL_FILTER_OPTIONS:
             ttk.Radiobutton(
                 filter_frame,
-                text=opt,
+                text=LABEL_NAMES.get(opt, opt),
                 value=opt,
                 variable=self.label_filter_var,
             ).pack(side="left", padx=(0, 8))
 
+        self.error_btn = ttk.Checkbutton(filter_frame, text="只看誤判", variable=self.only_errors)
+        self.error_btn.pack(side="left", padx=(8, 0))
+        self.error_btn.state(["disabled"])
         ttk.Label(filter_frame, textvariable=self.count_var).pack(
             side="right", padx=(8, 0)
         )
         ttk.Button(
             filter_frame, text="清除", width=5, command=lambda: self.filter_var.set("")
         ).pack(side="right", padx=(4, 0))
-        ttk.Entry(filter_frame, textvariable=self.filter_var, width=22).pack(
+        ttk.Entry(filter_frame, textvariable=self.filter_var, width=18).pack(
             side="right"
         )
         ttk.Label(filter_frame, text="關鍵字:").pack(side="right", padx=(0, 4))
@@ -608,17 +684,13 @@ class EmailFetcherGUI:
         paned.pack(fill="both", expand=True, padx=10, pady=(0, 6))
 
         # 上半部：信件清單
-        list_frame = ttk.LabelFrame(paned, text="信件清單（點擊標題可排序）", padding=4)
+        list_frame = ttk.Frame(paned, padding=4)
         list_frame.rowconfigure(1, weight=1)
         list_frame.columnconfigure(0, weight=1)
 
-        ttk.Label(list_frame, textvariable=self.summary_var, anchor="w").grid(
-            row=0, column=0, columnspan=2, sticky="ew", padx=2, pady=(0, 4)
-        )
-
         col_ids = [c[0] for c in self.col_specs]
         self.tree = ttk.Treeview(
-            list_frame, columns=col_ids, show="headings", selectmode="browse"
+            list_frame, columns=col_ids, show="headings", height=7, selectmode="browse"
         )
         for col_id, title, width, anchor in self.col_specs:
             self.tree.heading(
@@ -655,7 +727,8 @@ class EmailFetcherGUI:
 
         preview_frame = ttk.Frame(self.detail_nb, padding=4)
         self.detail_text = scrolledtext.ScrolledText(
-            preview_frame, wrap="word", state="disabled", height=12
+            preview_frame, wrap="word", state="disabled", height=4,
+            font=self.body_font, relief="flat", padx=14, pady=10, foreground="#26344C"
         )
         self.detail_text.pack(fill="both", expand=True)
         self.detail_nb.add(preview_frame, text="信件詳情")
@@ -665,7 +738,7 @@ class EmailFetcherGUI:
         raw_frame.columnconfigure(0, weight=1)
 
         self.raw_tree = ttk.Treeview(
-            raw_frame, columns=("field", "value"), show="headings", selectmode="browse"
+            raw_frame, columns=("field", "value"), show="headings", height=2, selectmode="browse"
         )
         self.raw_tree.heading("field", text="欄位")
         self.raw_tree.heading("value", text="內容")
@@ -680,16 +753,17 @@ class EmailFetcherGUI:
 
         self.log_frame = ttk.Frame(self.detail_nb, padding=4)
         self.log_text = scrolledtext.ScrolledText(
-            self.log_frame, wrap="word", state="disabled", height=12
+            self.log_frame, wrap="word", state="disabled", height=4,
+            font=self.body_font, relief="flat", padx=14, pady=10, foreground="#26344C"
         )
         self.log_text.pack(fill="both", expand=True)
         self.detail_nb.add(self.log_frame, text="分類執行紀錄")
 
-        paned.add(self.detail_nb, weight=2)
+        paned.add(self.detail_nb, weight=1)
 
         # 狀態列
         status_frame = ttk.Frame(self.root)
-        status_frame.pack(fill="x", padx=10, pady=(0, 8))
+        status_frame.pack(before=paned, side="bottom", fill="x", padx=15, pady=(0, 8))
 
         ttk.Label(status_frame, textvariable=self.status_var, anchor="w").pack(
             side="left", fill="x", expand=True
@@ -697,11 +771,13 @@ class EmailFetcherGUI:
         self.progress = ttk.Progressbar(
             status_frame, mode="indeterminate", length=180
         )
-        self.progress.pack(side="right", padx=(8, 0))
+        self.tree.bind("<Configure>", self._resize_preview)
 
     def _set_busy(self, busy):
         self.is_busy = busy
         state = "disabled" if busy else "normal"
+        for button in self.demo_buttons.values():
+            button.configure(state=state)
         self.fetch_btn.configure(state=state)
         self.classify_btn.configure(state=state)
         self.load_btn.configure(state=state)
@@ -709,9 +785,11 @@ class EmailFetcherGUI:
         self.clear_seen_btn.configure(state=state)
         self.source_combo.configure(state="disabled" if busy else "readonly")
         if busy:
+            self.progress.pack(side="right", padx=(8, 0))
             self.progress.start(10)
         else:
             self.progress.stop()
+            self.progress.pack_forget()
 
     def _append_log(self, title, text):
         ts = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
@@ -844,6 +922,54 @@ class EmailFetcherGUI:
         except Exception as exc:
             self.ui_queue.put(("error", "抓取失敗", str(exc), ""))
 
+    def _toggle_settings(self):
+        if self.settings.winfo_manager():
+            self.settings.pack_forget()
+            self.settings_btn.state(["!selected"])
+        else:
+            self.settings.pack(before=self.stats, fill="x")
+            self.settings_btn.state(["selected"])
+
+    def start_demo(self, dataset="40"):
+        """按下範例按鈕後，將模型預測放到背景，視窗仍可操作。"""
+        if self.is_busy:
+            return
+        self._set_busy(True)
+        self.status_var.set(f"正在分類 {dataset} 筆訊息…")
+        threading.Thread(target=self._demo_worker, args=(dataset,), daemon=True).start()
+
+    def _demo_worker(self, dataset):
+        try:
+            note = run_predict_script(dataset)
+            path = DEMO_DIR / f"predictions_{dataset}.csv"
+            rows = _load_csv_rows(path, columns=DEMO_COLUMNS)
+            self.ui_queue.put(("demo_done", rows, note, dataset))
+        except Exception as exc:
+            self.ui_queue.put(("error", "範例分類失敗", str(exc), str(exc)))
+
+    def _display_rows(self, rows, dataset=None):
+        self.active_demo = dataset
+        if self.sort_col in ("label", "match", "date", "labels"):
+            for key, title, _, _ in self.col_specs:
+                if key == self.sort_col:
+                    self.tree.heading(key, text=title)
+            self.sort_col = None
+        self.all_rows = rows
+        self.source_title.set(DEMO_NAMES.get(dataset, "信件清單"))
+        for name, button in self.demo_buttons.items():
+            button.state(["selected" if name == dataset else "!selected"])
+        self.error_btn.state(["!disabled" if dataset else "disabled"])
+        if self.filter_var.get():
+            self.filter_var.set("")
+        if self.label_filter_var.get() != "全部":
+            self.label_filter_var.set("全部")
+        if self.only_errors.get():
+            self.only_errors.set(False)
+        self._refresh_tree()
+        self.detail_nb.select(0)
+        self.tree.yview_moveto(0)
+        self.tree.xview_moveto(0)
+
     def start_classify(self):
         if self.is_busy:
             return
@@ -857,7 +983,7 @@ class EmailFetcherGUI:
         if not EMAIL_OUTPUT.exists():
             messagebox.showinfo(
                 "尚未抓取信件",
-                f"找不到 {EMAIL_OUTPUT}。\n請先點擊「開始 / 重新抓取 Email」。",
+                f"找不到 {EMAIL_OUTPUT}。\n請先點擊「收取 Gmail」。",
                 parent=self.root,
             )
             return
@@ -896,22 +1022,28 @@ class EmailFetcherGUI:
             self.ui_queue.put(("error", "分類失敗", str(exc), str(exc)))
 
     def _poll_queue(self):
+        """主視窗每隔 100 毫秒檢查背景工作有沒有傳回結果。"""
         try:
             while True:
                 event = self.ui_queue.get_nowait()
                 kind = event[0]
                 if kind == "status":
                     self.status_var.set(event[1])
+                elif kind == "demo_done":
+                    _, rows, note, dataset = event
+                    self._set_busy(False)
+                    self._display_rows(rows, dataset)
+                    self._append_log(DEMO_NAMES[dataset], note)
+                    self.status_var.set("點選任一列查看原文，點欄位名稱可排序。")
                 elif kind == "fetch_done":
                     _, rows, note, log_text, warn_msg, src_label = event
                     self._set_busy(False)
                     if rows is not None:
-                        self.all_rows = rows
                         if src_label:
                             self.source_var.set(src_label)
-                        self._refresh_tree()
+                        self._display_rows(rows)
                     if log_text:
-                        title = "自動分類失敗" if warn_msg else "抓取後自動分類 (predict.py)"
+                        title = "自動分類失敗" if warn_msg else "收信後自動分類"
                         self._append_log(title, log_text)
                     self.status_var.set(note)
                     if warn_msg:
@@ -920,11 +1052,10 @@ class EmailFetcherGUI:
                 elif kind == "classify_done":
                     _, rows, note, log_text, src_label = event
                     self._set_busy(False)
-                    self.all_rows = rows
-                    if src_label:
-                        self.source_var.set(src_label)
-                    self._refresh_tree()
-                    self._append_log("手動執行分類 (predict.py)", log_text)
+                    self.source_var.set(src_label)
+                    self._display_rows(rows)
+                    title = "手動分類"
+                    self._append_log(title, log_text)
                     self.status_var.set(note)
                 elif kind == "error":
                     _, title, err_msg, log_text = event
@@ -951,8 +1082,7 @@ class EmailFetcherGUI:
         if not path.exists():
             if merge_preds:
                 self.status_var.set(
-                    f"尚未找到 {path}，可直接點擊「開始 / 重新抓取 Email」"
-                    f"（seen_ids 共 {seen_cnt} 筆）。"
+                    "點選上方測試集即可開始。收取自己的信件請開啟「Gmail 與檔案」。"
                 )
             else:
                 self.status_var.set(
@@ -965,15 +1095,14 @@ class EmailFetcherGUI:
         try:
             if merge_preds:
                 base_rows = _load_csv_rows(path, columns=BASE_COLUMNS)
-                self.all_rows, matched = _attach_predictions(base_rows)
-                self._refresh_tree()
+                rows, matched = _attach_predictions(base_rows)
+                self._display_rows(rows)
                 self.status_var.set(
                     f"已載入 {len(self.all_rows)} 封自 {path}"
                     f"（已對應 {matched} 筆分類結果；seen_ids 共 {seen_cnt} 筆）。"
                 )
             else:
-                self.all_rows = _load_csv_rows(path, columns=ALL_COLUMNS)
-                self._refresh_tree()
+                self._display_rows(_load_csv_rows(path, columns=ALL_COLUMNS))
                 self.status_var.set(
                     f"已載入 {len(self.all_rows)} 封自 {path}。"
                 )
@@ -994,6 +1123,9 @@ class EmailFetcherGUI:
         cols = ALL_COLUMNS if has_pred else BASE_COLUMNS
         default_name = "predictions.csv" if has_pred else "email.csv"
 
+        if self.active_demo:
+            cols = DEMO_COLUMNS
+            default_name = f"demo_{self.active_demo}.csv"
         init_dir = str(OUTPUT_DATA_DIR if OUTPUT_DATA_DIR.exists() else BASE_DIR)
         path = filedialog.asksaveasfilename(
             parent=self.root,
@@ -1028,29 +1160,22 @@ class EmailFetcherGUI:
             return
 
         SEEN_IDS_FILE.unlink(missing_ok=True)
-        self.status_var.set("已清除 seen_ids.txt（目前紀錄 0 筆）。")
+        self.status_var.set("已重設已讀取紀錄（目前紀錄 0 筆）。")
 
     def _update_summary(self):
-        if not self.all_rows:
-            self.summary_var.set("分類統計：尚無資料")
-            return
-
-        counts = {"urgent": 0, "normal": 0, "low": 0, "unclassified": 0, "other": 0}
-        for r in self.all_rows:
-            tag = _row_label_tag(r.get("predicted_label", ""))
-            counts[tag] += 1
-
-        parts = [
-            f"總計 {len(self.all_rows)}",
-            f"urgent: {counts['urgent']}",
-            f"normal: {counts['normal']}",
-            f"low: {counts['low']}",
-        ]
-        if counts["unclassified"] > 0:
-            parts.append(f"未分類: {counts['unclassified']}")
-        if counts["other"] > 0:
-            parts.append(f"其他: {counts['other']}")
-        self.summary_var.set("分類統計： " + "  ｜  ".join(parts))
+        # 統計以整份資料為準，搜尋與篩選只影響畫面上的列數。
+        counts = {key: 0 for key in LABEL_NAMES}
+        for row in self.all_rows:
+            label = row.get("predicted_label", "")
+            if label in counts:
+                counts[label] += 1
+        parts = [f"{name} {counts[key]}" for key, name in LABEL_NAMES.items() if key or counts[key]]
+        self.summary_var.set("預測分布   " + "    ｜    ".join(parts))
+        self.score_var.set("")
+        if self.active_demo and self.all_rows:
+            total = len(self.all_rows)
+            correct = sum(row["predicted_label"] == row["label"] for row in self.all_rows)
+            self.score_var.set(f"答對 {correct} / {total}     準確率 {correct / total:.1%}")
 
     def _sort_by(self, col):
         if self.sort_col == col:
@@ -1068,13 +1193,29 @@ class EmailFetcherGUI:
 
         self._refresh_tree()
 
+    def _resize_preview(self, event=None):
+        columns = self.tree["displaycolumns"]
+        if "#all" in columns:
+            return
+        fixed = sum(self.tree.column(key, "width") for key in columns if key != "subject")
+        available = self.tree.winfo_width() - fixed - 4
+        self.tree.column("subject", width=max(250, available))
+
     def _refresh_tree(self):
+        """從完整清單篩出符合條件的信件，排序後顯示在表格中。"""
         label_filter = self.label_filter_var.get()
         keyword = self.filter_var.get().strip().lower()
 
+        if self.active_demo:
+            self.tree["displaycolumns"] = ("sender", "subject", "predicted_label", "confidence", "label", "match")
+        else:
+            self.tree["displaycolumns"] = ("sender", "subject", "predicted_label", "confidence", "date", "labels")
+        self._resize_preview()
         visible = []
         for r in self.all_rows:
             raw_label = r.get("predicted_label", "").strip()
+            if self.active_demo and self.only_errors.get() and raw_label == r.get("label"):
+                continue
             if label_filter == "未分類" and raw_label != "":
                 continue
             if label_filter in ("urgent", "normal", "low") and raw_label != label_filter:
@@ -1084,7 +1225,7 @@ class EmailFetcherGUI:
                 keyword in str(r.get(k, "")).lower()
                 for k in (
                     "sender", "from", "subject", "body",
-                    "snippet", "labels", "predicted_label",
+                    "message", "snippet", "labels", "predicted_label",
                 )
             ):
                 continue
@@ -1101,6 +1242,11 @@ class EmailFetcherGUI:
                     key=lambda r: _label_sort_key(r.get("predicted_label", "")),
                     reverse=self.sort_reverse,
                 )
+            elif self.sort_col == "match":
+                visible.sort(key=lambda r: r.get("label") == r.get("predicted_label"),
+                             reverse=self.sort_reverse)
+            elif self.sort_col == "subject":
+                visible.sort(key=lambda r: _subject_or_preview(r).casefold(), reverse=self.sort_reverse)
             elif self.sort_col == "confidence":
                 visible.sort(
                     key=lambda r: _confidence_sort_key(r.get("confidence", "")),
@@ -1118,7 +1264,9 @@ class EmailFetcherGUI:
 
         for row in visible:
             raw_label = row.get("predicted_label", "").strip()
-            display_label = raw_label if raw_label else "未分類"
+            display_label = LABEL_NAMES.get(raw_label, raw_label)
+            actual = row.get("label", "")
+            match = "正確" if raw_label == actual else "誤判"
             display_conf = _format_confidence(row.get("confidence", ""))
             tag = _row_label_tag(raw_label)
 
@@ -1128,8 +1276,10 @@ class EmailFetcherGUI:
                 values=(
                     display_label,
                     display_conf,
+                    LABEL_NAMES.get(actual, ""),
+                    match if actual else "",
                     row.get("sender", ""),
-                    row.get("subject", ""),
+                    _subject_or_preview(row),
                     row.get("date", ""),
                     row.get("labels", ""),
                 ),
@@ -1141,6 +1291,7 @@ class EmailFetcherGUI:
         self.count_var.set(f"顯示 {len(visible)} / 共 {len(self.all_rows)} 封")
         if visible:
             first_id = self.tree.get_children()[0]
+            self.tree.see(first_id)
             self.tree.selection_set(first_id)
             self.tree.focus(first_id)
             self._show_row_detail(self.item_to_row[first_id])
@@ -1164,28 +1315,16 @@ class EmailFetcherGUI:
 
     def _show_row_detail(self, row):
         raw_label = row.get("predicted_label", "").strip()
-        display_label = raw_label if raw_label else "未分類"
-        display_conf = _format_confidence(row.get("confidence", "")) or "—"
-
-        lines = [
-            f"分類結果：{display_label}  |  信心分數：{display_conf}",
-            f"寄件者：{row.get('sender', '')}",
-            f"原始 From：{row.get('from', '')}",
-            f"收件者：{row.get('to', '')}",
-            f"主旨：{row.get('subject', '')}",
-            f"日期：{row.get('date', '')}",
-            f"Gmail 標籤：{row.get('labels', '')}",
-            f"ID：{row.get('id', '')}  |  Thread ID：{row.get('thread_id', '')}",
-            "",
-            "=== message（清理與截取後，供模型輸入） ===",
-            row.get("message", ""),
-            "",
-            "=== snippet（Gmail 摘要） ===",
-            row.get("snippet", ""),
-            "",
-            "=== body（完整清理後內文） ===",
-            row.get("body", "") or "（未抓取內文或無內文內容）",
-        ]
+        name = LABEL_NAMES.get(raw_label, raw_label)
+        score = _format_confidence(row.get("confidence", "")) or "—"
+        info = f"寄件者　{row.get('sender', '')}　　　模型預測　{name}　　　信心分數　{score}"
+        if row.get("label"):
+            actual = row["label"]
+            info += f"　　　人工標註　{LABEL_NAMES.get(actual, actual)}"
+        lines = [info, ""]
+        if row.get("subject"):
+            lines.append(row["subject"])
+        lines.append(row.get("body") or row.get("message") or row.get("snippet") or "（無內文）")
         self.detail_text.configure(state="normal")
         self.detail_text.delete("1.0", "end")
         self.detail_text.insert("1.0", "\n".join(lines))
@@ -1193,7 +1332,7 @@ class EmailFetcherGUI:
 
         for item in self.raw_tree.get_children():
             self.raw_tree.delete(item)
-        for col in ALL_COLUMNS:
+        for col in (DEMO_COLUMNS if self.active_demo else ALL_COLUMNS):
             self.raw_tree.insert("", "end", values=(col, row.get(col, "")))
 
 

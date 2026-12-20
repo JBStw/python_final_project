@@ -1,4 +1,6 @@
+import argparse
 import re
+import tempfile
 import unicodedata
 from pathlib import Path
 
@@ -59,34 +61,17 @@ def append_csv(df: pd.DataFrame, path: Path) -> int:
         return len(df)
 
 
-def main():
-    if not MODEL_PATH.exists():
-        raise FileNotFoundError(
-            f"找不到模型檔：{MODEL_PATH}。請先執行訓練程式產生模型檔。"
-        )
-
-    if not TEST_CSV_PATH.exists():
-        raise FileNotFoundError(f"找不到測試資料檔：{TEST_CSV_PATH}")
-
+def classify_messages(test_df):
+    """分類記憶體中的資料，保留原始欄位，不寫入信箱檔案。"""
+    test_df = test_df.copy()
     # 1. 載入訓練好的模型與特徵轉換器
     bundle = joblib.load(MODEL_PATH)
     vectorizer = bundle["vectorizer"]
     clf = bundle["model"]
 
-    # 2. 讀取 email.csv（需要 sender、message 兩欄）
-    try:
-        test_df = pd.read_csv(TEST_CSV_PATH, dtype=str, encoding="utf-8-sig")
-    except pd.errors.EmptyDataError:
-        print("email.csv 為空白檔，略過預測。")
-        return
-
-    if test_df.empty:
-        print("email.csv 沒有待預測的信件，略過預測。")
-        return
-
     missing = [c for c in ["sender", "message"] if c not in test_df.columns]
     if missing:
-        raise ValueError(f"email.csv 缺少欄位：{missing}，請確認欄位名稱。")
+        raise ValueError(f"資料缺少欄位：{missing}，請確認欄位名稱。")
 
     # 保留原始資料列；另建一份清理過的副本給模型使用
     features = pd.DataFrame(
@@ -104,6 +89,31 @@ def main():
     if hasattr(clf, "predict_proba"):
         probs = clf.predict_proba(X_test)
         test_df["confidence"] = probs.max(axis=1).round(4)
+
+    return test_df
+
+
+def main():
+    if not MODEL_PATH.exists():
+        raise FileNotFoundError(
+            f"找不到模型檔：{MODEL_PATH}。請先執行訓練程式產生模型檔。"
+        )
+
+    if not TEST_CSV_PATH.exists():
+        raise FileNotFoundError(f"找不到測試資料檔：{TEST_CSV_PATH}")
+
+    # 2. 讀取 email.csv（需要 sender、message 兩欄）
+    try:
+        test_df = pd.read_csv(TEST_CSV_PATH, dtype=str, encoding="utf-8-sig")
+    except pd.errors.EmptyDataError:
+        print("email.csv 為空白檔，略過預測。")
+        return
+
+    if test_df.empty:
+        print("email.csv 沒有待預測的信件，略過預測。")
+        return
+
+    test_df = classify_messages(test_df)
 
     # 4. 輸出結果 CSV
     # 4-1. 總表：包含本次抓取的所有資料，每次執行覆寫
@@ -136,5 +146,37 @@ def main():
         )
 
 
+def run_demo(dataset):
+    """先預測，再對答案。範例輸出和 Gmail 信箱分開儲存。"""
+    inputs = {
+        "40": BASE_DIR / "A2_message_data" / "test_labeled.csv",
+        "60": BASE_DIR / "demo_data" / "demo_test_labeled.csv",
+    }
+    data = pd.read_csv(inputs[dataset], encoding="utf-8-sig", dtype=str).fillna("")
+    if len(data) != int(dataset) or not data["label"].isin(LABEL_TO_PATH).all():
+        raise ValueError("範例資料筆數或標籤有誤，請檢查測試檔。")
+
+    # 分類器只拿到寄件人與訊息，人工標籤留到最後才加入。
+    results = classify_messages(data[["sender", "message"]])
+    results["label"] = data["label"]
+    correct = (results["predicted_label"] == results["label"]).sum()
+    output = OUTPUT_CSV_PATH / "demo" / f"predictions_{dataset}.csv"
+    output.parent.mkdir(parents=True, exist_ok=True)
+    with tempfile.NamedTemporaryFile(dir=output.parent, delete=False) as tmp:
+        path = Path(tmp.name)
+    try:
+        results.to_csv(path, index=False, encoding="utf-8-sig")
+        path.replace(output)
+    finally:
+        path.unlink(missing_ok=True)
+    print(f"答對 {correct}/{len(data)} 筆，準確率 {correct / len(data):.1%}")
+
+
 if __name__ == "__main__":
-    main()
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--demo", choices=["40", "60"])
+    args = parser.parse_args()
+    if args.demo:
+        run_demo(args.demo)
+    else:
+        main()
