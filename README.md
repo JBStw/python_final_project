@@ -5,6 +5,22 @@
 01457025: 許恆睿 <br>
 01457045: 陳建恩 <br>
 
+## 環境需求
+
+- Python 3.10 以上（建議 3.12 或 3.13）
+
+## 安裝套件
+
+demo資料夾<br>
+```bash
+python -m pip install pandas joblib scikit-learn
+```
+
+machine_learning資料夾<br>
+```bash
+python -m pip install pandas numpy joblib scikit-learn google-api-python-client google-auth-httplib2 google-auth-oauthlib
+```
+
 ## 分工
 (應該可以等GUI生成出來再寫，最後再做個小總結)
 
