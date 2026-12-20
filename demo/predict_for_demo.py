@@ -6,10 +6,10 @@ import joblib
 import pandas as pd
 
 BASE_DIR = Path(__file__).resolve().parent
-MODEL_PATH = BASE_DIR / "model" / "label_model.joblib"
-TEST_CSV_PATH = BASE_DIR.parent / "output_data" / "email" / "email.csv"
+MODEL_PATH = BASE_DIR.parent / "machine_learning" / "model" / "label_model.joblib"
+TEST_CSV_PATH = BASE_DIR / "demo_message" / "demo_message.csv"
 
-OUTPUT_CSV_PATH = BASE_DIR.parent / "output_data"
+OUTPUT_CSV_PATH = BASE_DIR / "output_data"
 OUTPUT_CSV_PATH_ALL = OUTPUT_CSV_PATH / "total" / "predictions.csv"         # 包含所有資料，每次執行覆寫
 OUTPUT_CSV_PATH_URGENT = OUTPUT_CSV_PATH / "urgent" / "urgent_message.csv"  # 每次執行追加
 OUTPUT_CSV_PATH_NORMAL = OUTPUT_CSV_PATH / "normal" / "normal_message.csv"  # 每次執行追加
