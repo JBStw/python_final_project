@@ -11,12 +11,12 @@
 
 ## 安裝套件
 
-demo版<br>
+demo版
 ```bash
 python -m pip install pandas joblib scikit-learn
 ```
 
-machine_learning資料夾<br>
+machine_learning資料夾
 ```bash
 python -m pip install pandas numpy joblib scikit-learn google-api-python-client google-auth-httplib2 google-auth-oauthlib
 ```
@@ -31,7 +31,7 @@ cd machine_learning
 ```bash
 python train.py --mode full
 ```
-- 只學「從沒看過的新資料」，重複餵同樣資料不會有任何影響
+- 只學「從沒看過的新資料」，重複餵同樣資料不會有任何影響 
 ```bash
 python train.py --mode incremental
 ```
@@ -47,14 +47,12 @@ python predict.py
 
 ### message_data_CUT.py
 - 切分訓練集和測試集 (放 A2_message_data/ 底下執行)
-<br>
+- message_data_CUT.py功能 : 清理前後空白與換行符號後，依「標籤(urgent, normal, low) × 資料類型(中文短訊, 中文長信, 英文)」做 8:2 雙重分層切分，輸出 UTF-8-SIG 的 train.csv(160筆) 和 test_labeled.csv(40筆)
+- 固定隨機種子為 42，test_labeled.csv 僅供評估用，不可拿去訓練
 
 ```bash
 python message_data_CUT.py
 ```
-
-- message_data_CUT.py功能 : 清理前後空白與換行符號後，依「標籤(urgent, normal, low) × 資料類型(中文短訊, 中文長信, 英文)」做 8:2 雙重分層切分，輸出 UTF-8-SIG 的 train.csv(160筆) 和 test_labeled.csv(40筆)
-- 固定隨機種子為 42，test_labeled.csv 僅供評估用，不可拿去訓練
 
 ### check_data.py 
 - 檢查資料集格式與是否有資料洩漏 (放 A2_message_data/ 底下執行)
@@ -94,9 +92,11 @@ python demo_gui.py
 
 ### predict_for_demo.py
 - demo展示抓取範例資料的預測程式<br>
+
 ```bash
 cd demo
 ```
+
 ```bash
 python predict_for_demo.py
 ```
