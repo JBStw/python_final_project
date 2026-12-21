@@ -11,7 +11,7 @@ from email.utils import parsedate_to_datetime
 from html import unescape
 from html.parser import HTMLParser
 from pathlib import Path
-from tkinter import filedialog, messagebox, scrolledtext, ttk
+from tkinter import filedialog, font as tkfont, messagebox, scrolledtext, ttk
 
 import pandas as pd
 from google.auth.exceptions import RefreshError
@@ -58,15 +58,39 @@ QUERY_PRESETS = (
 )
 
 SOURCE_OPTIONS = [
-    ("email.csv (含對應分類)", EMAIL_OUTPUT, True),
-    ("predictions.csv (本次總表)", PREDICTIONS_OUTPUT, False),
-    ("urgent_message.csv (累計緊急)", URGENT_OUTPUT, False),
-    ("normal_message.csv (累計一般)", NORMAL_OUTPUT, False),
-    ("low_message.csv (累計低優先)", LOW_OUTPUT, False),
+    ("email.csv（含對應分類）", EMAIL_OUTPUT, True),
+    ("predictions.csv（本次總表）", PREDICTIONS_OUTPUT, False),
+    ("urgent_message.csv（累計緊急）", URGENT_OUTPUT, False),
+    ("normal_message.csv（累計一般）", NORMAL_OUTPUT, False),
+    ("low_message.csv（累計低優先）", LOW_OUTPUT, False),
 ]
 
+# ===== 視覺配色與標籤（沿用 demo_gui.py 設計語言） =====
+BG_APP = "#F4F6F9"
+BG_CARD = "#FFFFFF"
+BG_HEADER = "#24314A"
+BG_FOOTER = "#E9EEF4"
+BORDER_SUBTLE = "#DCE3EC"
+FG_PRIMARY = "#26344C"
+FG_MUTED = "#5A6B82"
+ACCENT_TEAL = "#096A60"
+
+LABELS = {"urgent": "緊急", "normal": "一般", "low": "低優先"}
 LABEL_ORDER = {"urgent": 0, "normal": 1, "low": 2}
-LABEL_FILTER_OPTIONS = ("全部", "urgent", "normal", "low", "未分類")
+LABEL_FILTER_OPTIONS = [
+    ("全部", "全部"),
+    ("urgent", "緊急"),
+    ("normal", "一般"),
+    ("low", "低優先"),
+    ("未分類", "未分類"),
+]
+COLORS = {
+    "urgent": ("#FDECEC", "#9B1C1C"),
+    "normal": ("#FEF7E0", "#805800"),
+    "low": ("#EEF6EE", "#286638"),
+    "unclassified": ("#FFFFFF", "#5A6577"),
+    "other": ("#EEF2FF", "#3730A3"),
+}
 
 
 class _HTMLTextExtractor(HTMLParser):
@@ -90,6 +114,20 @@ class _HTMLTextExtractor(HTMLParser):
 
     def get_text(self):
         return _clean_text(" ".join(self._chunks))
+
+
+def _pick_font_family(root):
+    available = set(tkfont.families(root))
+    if os.name == "nt":
+        candidates = ["Microsoft JhengHei UI", "Microsoft JhengHei", "Segoe UI"]
+    elif sys.platform == "darwin":
+        candidates = ["PingFang TC", "Heiti TC", "Hiragino Sans GB", "Helvetica Neue"]
+    else:
+        candidates = ["Noto Sans CJK TC", "Noto Sans TC", "WenQuanYi Zen Hei", "DejaVu Sans"]
+    for name in candidates:
+        if name in available:
+            return name
+    return tkfont.nametofont("TkDefaultFont").cget("family")
 
 
 def _decode_b64(data):
@@ -166,7 +204,7 @@ def _label_sort_key(label):
     if s in LABEL_ORDER:
         return (LABEL_ORDER[s], s)
     if s:
-        return (3, s.lower())
+        return (3, s.casefold())
     return (4, "")
 
 
@@ -177,23 +215,41 @@ def _confidence_sort_key(conf_str):
         return -1.0
 
 
-def _format_confidence(conf_str):
+def _format_confidence_percent(conf_str):
     s = str(conf_str or "").strip()
     if not s:
         return ""
     try:
-        return f"{float(s):.4f}"
+        return f"{float(s):.1%}"
+    except ValueError:
+        return s
+
+
+def _format_confidence_detail(conf_str):
+    s = str(conf_str or "").strip()
+    if not s:
+        return "—"
+    try:
+        val = float(s)
+        return f"{val:.1%} ({val:.4f})"
     except ValueError:
         return s
 
 
 def _row_label_tag(label):
     s = (label or "").strip()
-    if s in ("urgent", "normal", "low"):
+    if s in LABELS:
         return s
     if not s:
         return "unclassified"
     return "other"
+
+
+def _display_label_short(label):
+    s = (label or "").strip()
+    if not s:
+        return "未分類"
+    return LABELS.get(s, s)
 
 
 def _ensure_all_columns(rows):
@@ -243,7 +299,7 @@ def _attach_predictions(rows):
 
 
 def _configure_treeview_colors(style):
-    """修正部分 Tk 8.6.9+（尤其 Windows）忽略 Treeview tag 顏色的問題。"""
+    """確保部分 Tk 8.6.9+ 版本仍正常套用 Treeview 各列 tag 顏色。"""
     try:
         def fixed_map(option):
             return [
@@ -271,12 +327,12 @@ def get_service(status_cb=None):
         if creds and creds.expired and creds.refresh_token:
             try:
                 if status_cb:
-                    status_cb("正在更新 OAuth token...")
+                    status_cb("正在更新 OAuth token…")
                 creds.refresh(Request())
                 refreshed = True
             except RefreshError:
                 if status_cb:
-                    status_cb("token 已過期或失效，重新進行 OAuth 授權...")
+                    status_cb("token 已過期或失效，重新進行 OAuth 授權…")
                 TOKEN_FILE.unlink(missing_ok=True)
                 creds = None
 
@@ -288,7 +344,7 @@ def get_service(status_cb=None):
                     "並命名為 credentials.json。"
                 )
             if status_cb:
-                status_cb("請在開啟的瀏覽器視窗完成 Google 帳號授權...")
+                status_cb("請在開啟的瀏覽器視窗完成 Google 帳號授權…")
             flow = InstalledAppFlow.from_client_secrets_file(
                 str(CREDENTIALS_FILE), SCOPES
             )
@@ -459,9 +515,11 @@ def run_predict_script():
 class EmailFetcherGUI:
     def __init__(self, root):
         self.root = root
-        self.root.title("Gmail 信件抓取與分類檢視器")
-        self.root.geometry("1180x760")
-        self.root.minsize(920, 600)
+        self.root.title("Gmail 信件抓取與分類系統")
+        width = min(1260, root.winfo_screenwidth() - 40)
+        height = min(820, root.winfo_screenheight() - 80)
+        root.geometry(f"{width}x{height}")
+        root.minsize(min(960, width), min(620, height))
 
         self.all_rows = []
         self.item_to_row = {}
@@ -469,6 +527,8 @@ class EmailFetcherGUI:
         self.sort_col = None
         self.sort_reverse = False
         self.ui_queue = queue.Queue()
+        self.current_source_path = EMAIL_OUTPUT
+        self.current_source_label = EMAIL_OUTPUT.name
 
         self.query_var = tk.StringVar(value=DEFAULT_QUERY)
         self.max_results_var = tk.StringVar(value=str(DEFAULT_MAX_RESULTS))
@@ -479,146 +539,334 @@ class EmailFetcherGUI:
         self.source_var = tk.StringVar(value=SOURCE_OPTIONS[0][0])
         self.label_filter_var = tk.StringVar(value="全部")
         self.filter_var = tk.StringVar()
-        self.summary_var = tk.StringVar(value="分類統計：尚無資料")
+
+        self.source_title_var = tk.StringVar(value="尚未載入資料")
+        self.stats_var = tk.StringVar(value="")
+        self.highlight_var = tk.StringVar(value="—")
+        self.note_var = tk.StringVar(value="")
         self.count_var = tk.StringVar(value="顯示 0 / 共 0 封")
         self.status_var = tk.StringVar(value="就緒")
 
         self.col_specs = [
-            ("predicted_label", "分類", 90, "center"),
-            ("confidence", "信心分數", 85, "center"),
-            ("sender", "寄件者", 155, "w"),
-            ("subject", "主旨", 380, "w"),
-            ("date", "日期", 200, "w"),
-            ("labels", "Gmail 標籤", 140, "w"),
+            ("predicted_label", "分類", 92, "center"),
+            ("confidence", "信心分數", 92, "center"),
+            ("sender", "寄件者", 160, "w"),
+            ("subject", "主旨", 390, "w"),
+            ("date", "日期", 210, "w"),
+            ("labels", "Gmail 標籤", 145, "w"),
         ]
 
-        _configure_treeview_colors(ttk.Style(self.root))
+        self._configure_style()
         self._build_ui()
         self.filter_var.trace_add("write", lambda *_: self._refresh_tree())
         self.label_filter_var.trace_add("write", lambda *_: self._refresh_tree())
         self.load_selected_source(silent=True)
-        self.root.after(100, self._poll_queue)
+        self.root.after(80, self._poll_queue)
+
+    def _configure_style(self):
+        family = _pick_font_family(self.root)
+        self.font_family = family
+        self.detail_font = (family, -15)
+
+        for name in ("TkDefaultFont", "TkTextFont", "TkHeadingFont"):
+            tkfont.nametofont(name).configure(family=family, size=-14)
+
+        self.root.configure(bg=BG_APP)
+        self.root.option_add("*TCombobox*Listbox.font", (family, -14))
+        self.root.option_add("*TCombobox*Listbox.background", BG_CARD)
+        self.root.option_add("*TCombobox*Listbox.foreground", FG_PRIMARY)
+        self.root.option_add("*TCombobox*Listbox.selectBackground", "#304868")
+        self.root.option_add("*TCombobox*Listbox.selectForeground", "white")
+
+        style = ttk.Style(self.root)
+        style.theme_use("clam")
+        style.configure(".", background=BG_APP, foreground=FG_PRIMARY, font=(family, -14))
+
+        # 頂部深藍 Header 與按鈕
+        style.configure("Header.TFrame", background=BG_HEADER)
+        style.configure(
+            "Title.TLabel",
+            background=BG_HEADER,
+            foreground="white",
+            font=(family, -20, "bold"),
+        )
+        style.configure(
+            "Header.TButton",
+            background="#405474",
+            foreground="white",
+            font=(family, -14),
+            padding=(12, 7),
+            borderwidth=0,
+            focusthickness=0,
+        )
+        style.map(
+            "Header.TButton",
+            background=[
+                ("pressed", "#14756E"),
+                ("active", "#516C90"),
+                ("disabled", "#55627A"),
+            ],
+            foreground=[("disabled", "#CBD5E1")],
+        )
+        style.configure(
+            "Primary.TButton",
+            background="#0F766E",
+            foreground="white",
+            font=(family, -14, "bold"),
+            padding=(14, 7),
+            borderwidth=0,
+            focusthickness=0,
+        )
+        style.map(
+            "Primary.TButton",
+            background=[
+                ("pressed", "#0D5A54"),
+                ("active", "#14897F"),
+                ("disabled", "#55627A"),
+            ],
+            foreground=[("disabled", "#CBD5E1")],
+        )
+
+        # 卡片與文字層級
+        style.configure("Card.TFrame", background=BG_CARD)
+        style.configure("Card.TLabel", background=BG_CARD, foreground=FG_PRIMARY, font=(family, -14))
+        style.configure("Card.TCheckbutton", background=BG_CARD, foreground=FG_PRIMARY, font=(family, -14))
+        style.map("Card.TCheckbutton", background=[("active", BG_CARD)])
+
+        style.configure("SourceTitle.TLabel", background=BG_APP, foreground=FG_PRIMARY, font=(family, -18, "bold"))
+        style.configure("Stats.TLabel", background=BG_APP, foreground=FG_MUTED, font=(family, -14))
+        style.configure("Score.TLabel", background=BG_APP, foreground=ACCENT_TEAL, font=(family, -19, "bold"))
+        style.configure("Muted.TLabel", background=BG_APP, foreground=FG_MUTED, font=(family, -13))
+        style.configure("Warn.TLabel", background=BG_APP, foreground="#9B421C", font=(family, -13))
+
+        # 篩選區與次要按鈕
+        style.configure("TRadiobutton", background=BG_APP, foreground=FG_PRIMARY, font=(family, -14))
+        style.map("TRadiobutton", background=[("active", BG_APP)])
+        style.configure(
+            "Soft.TButton",
+            background="#E2E8F0",
+            foreground=FG_PRIMARY,
+            font=(family, -13),
+            padding=(10, 4),
+            borderwidth=0,
+        )
+        style.map(
+            "Soft.TButton",
+            background=[("pressed", "#CBD5E1"), ("active", "#D5DEE9"), ("disabled", "#EDF2F7")],
+            foreground=[("disabled", "#94A3B8")],
+        )
+
+        # 輸入元件
+        style.configure("TCombobox", fieldbackground=BG_CARD, background="#E2E8F0", padding=4)
+        style.map(
+            "TCombobox",
+            fieldbackground=[("readonly", BG_CARD), ("disabled", "#EEF2F6")],
+            selectbackground=[("readonly", BG_CARD)],
+            selectforeground=[("readonly", FG_PRIMARY)],
+        )
+        style.configure("TSpinbox", fieldbackground=BG_CARD, padding=4)
+        style.configure("TEntry", fieldbackground=BG_CARD, padding=4)
+
+        # 表格
+        style.layout("Treeview", [("Treeview.treearea", {"sticky": "nswe"})])
+        style.configure(
+            "Treeview",
+            rowheight=34,
+            fieldbackground=BG_CARD,
+            background=BG_CARD,
+            borderwidth=0,
+            font=(family, -14),
+        )
+        style.configure(
+            "Treeview.Heading",
+            background="#E6ECF3",
+            foreground=FG_PRIMARY,
+            font=(family, -14, "bold"),
+            padding=(8, 7),
+            relief="flat",
+            borderwidth=0,
+        )
+        style.map(
+            "Treeview.Heading",
+            background=[("active", "#D7E0EC")],
+        )
+        style.map(
+            "Treeview",
+            background=[("selected", "#304868")],
+            foreground=[("selected", "white")],
+        )
+        _configure_treeview_colors(style)
+
+        style.configure(
+            "Raw.Treeview",
+            rowheight=28,
+            fieldbackground=BG_CARD,
+            background=BG_CARD,
+            borderwidth=0,
+            font=(family, -14),
+        )
+
+        # 分頁與分割線
+        style.configure("TPanedwindow", background=BG_APP)
+        style.configure("Sash", sashthickness=7, background=BG_APP)
+        style.configure("TNotebook", background=BG_APP, borderwidth=0)
+        style.configure(
+            "TNotebook.Tab",
+            background="#E2E8F0",
+            foreground="#475569",
+            font=(family, -14, "bold"),
+            padding=(16, 6),
+            borderwidth=0,
+        )
+        style.map(
+            "TNotebook.Tab",
+            background=[("selected", BG_CARD), ("active", "#D5DEE9")],
+            foreground=[("selected", BG_HEADER)],
+        )
+
+        # 底部狀態列與進度條
+        style.configure("Footer.TFrame", background=BG_FOOTER)
+        style.configure("Footer.TLabel", background=BG_FOOTER, foreground=FG_PRIMARY, font=(family, -13))
+        style.configure(
+            "Accent.Horizontal.TProgressbar",
+            troughcolor="#D8E1EC",
+            background="#0F766E",
+            bordercolor="#D8E1EC",
+            lightcolor="#0F766E",
+            darkcolor="#0F766E",
+            thickness=8,
+        )
 
     def _build_ui(self):
-        # 第一區：抓取與分類參數
-        param_frame = ttk.LabelFrame(self.root, text="抓取與分類設定", padding=8)
-        param_frame.pack(fill="x", padx=10, pady=(10, 4))
+        # 1. 頂部深藍標題與核心操作列
+        top = ttk.Frame(self.root, style="Header.TFrame", padding=(18, 12))
+        top.pack(fill="x")
 
-        row0 = ttk.Frame(param_frame)
-        row0.pack(fill="x", pady=(0, 4))
+        ttk.Label(top, text="Gmail 信件抓取與分類", style="Title.TLabel").pack(side="left")
 
-        ttk.Label(row0, text="查詢條件 (QUERY):").pack(side="left", padx=(0, 4))
+        self.clear_seen_btn = ttk.Button(
+            top, text="清除 seen_ids", style="Header.TButton", command=self.clear_seen_ids
+        )
+        self.clear_seen_btn.pack(side="right")
+
+        self.save_btn = ttk.Button(
+            top, text="另存 CSV…", style="Header.TButton", command=self.export_csv
+        )
+        self.save_btn.pack(side="right", padx=(0, 8))
+
+        self.classify_btn = ttk.Button(
+            top, text="執行分類", style="Header.TButton", command=self.start_classify
+        )
+        self.classify_btn.pack(side="right", padx=(0, 8))
+
+        self.fetch_btn = ttk.Button(
+            top, text="開始 / 重新抓取 Email", style="Primary.TButton", command=self.start_fetch
+        )
+        self.fetch_btn.pack(side="right", padx=(0, 8))
+
+        # 2. 摘要資訊與提示列
+        summary = ttk.Frame(self.root, padding=(18, 12, 18, 2))
+        summary.pack(fill="x")
+
+        ttk.Label(summary, textvariable=self.source_title_var, style="SourceTitle.TLabel").pack(side="left")
+        ttk.Label(summary, textvariable=self.stats_var, style="Stats.TLabel").pack(side="left", padx=(16, 0))
+        ttk.Label(summary, textvariable=self.highlight_var, style="Score.TLabel").pack(side="right")
+
+        self.note_label = ttk.Label(self.root, textvariable=self.note_var, style="Muted.TLabel", padding=(18, 0, 18, 4))
+        self.note_label.pack(fill="x")
+
+        # 3. 白色設定卡片（抓取條件 + 檔案切換 + 選項）
+        card_border = tk.Frame(self.root, bg=BORDER_SUBTLE, padx=1, pady=1)
+        card_border.pack(fill="x", padx=16, pady=(2, 6))
+        card = ttk.Frame(card_border, style="Card.TFrame", padding=(14, 9))
+        card.pack(fill="x")
+
+        row0 = ttk.Frame(card, style="Card.TFrame")
+        row0.pack(fill="x", pady=(0, 6))
+
+        ttk.Label(row0, text="查詢條件", style="Card.TLabel").pack(side="left", padx=(0, 6))
         ttk.Combobox(
             row0,
             textvariable=self.query_var,
             values=QUERY_PRESETS,
-            width=28,
+            width=24,
         ).pack(side="left", padx=(0, 14))
 
-        ttk.Label(row0, text="上限:").pack(side="left", padx=(0, 4))
+        ttk.Label(row0, text="上限", style="Card.TLabel").pack(side="left", padx=(0, 6))
         ttk.Spinbox(
             row0,
             from_=1,
             to=500,
             textvariable=self.max_results_var,
-            width=6,
+            width=5,
         ).pack(side="left")
 
-        row1 = ttk.Frame(param_frame)
-        row1.pack(fill="x")
-
-        ttk.Checkbutton(
-            row1, text="抓取完整內文", variable=self.fetch_body_var
-        ).pack(side="left", padx=(0, 12))
-        ttk.Checkbutton(
-            row1, text="跳過已抓過的信 (seen_ids)", variable=self.skip_seen_var
-        ).pack(side="left", padx=(0, 12))
-        ttk.Checkbutton(
-            row1, text="抓取後自動覆寫 email.csv", variable=self.auto_save_var
-        ).pack(side="left", padx=(0, 12))
-        ttk.Checkbutton(
-            row1, text="抓取後自動分類 (predict.py)", variable=self.auto_classify_var
-        ).pack(side="left")
-
-        # 第二列：主要操作按鈕
-        action_frame = ttk.Frame(self.root)
-        action_frame.pack(fill="x", padx=10, pady=(2, 4))
-
-        self.fetch_btn = ttk.Button(
-            action_frame, text="開始 / 重新抓取 Email", command=self.start_fetch
+        self.load_btn = ttk.Button(
+            row0, text="載入", style="Soft.TButton", width=6, command=self.load_selected_source
         )
-        self.fetch_btn.pack(side="left", padx=(0, 6))
+        self.load_btn.pack(side="right")
 
-        self.classify_btn = ttk.Button(
-            action_frame, text="執行分類 (predict.py)", command=self.start_classify
-        )
-        self.classify_btn.pack(side="left", padx=(0, 12))
-
-        ttk.Label(action_frame, text="檢視檔案:").pack(side="left", padx=(0, 4))
         self.source_combo = ttk.Combobox(
-            action_frame,
+            row0,
             textvariable=self.source_var,
             values=[opt[0] for opt in SOURCE_OPTIONS],
             state="readonly",
             width=26,
         )
-        self.source_combo.pack(side="left", padx=(0, 4))
+        self.source_combo.pack(side="right", padx=(0, 6))
+        self.source_combo.bind("<<ComboboxSelected>>", lambda _e: self.load_selected_source())
 
-        self.load_btn = ttk.Button(
-            action_frame, text="載入", width=6, command=self.load_selected_source
-        )
-        self.load_btn.pack(side="left", padx=(0, 12))
+        ttk.Label(row0, text="檢視檔案", style="Card.TLabel").pack(side="right", padx=(0, 6))
 
-        self.save_btn = ttk.Button(
-            action_frame, text="另存 CSV...", command=self.export_csv
-        )
-        self.save_btn.pack(side="left", padx=(0, 6))
+        row1 = ttk.Frame(card, style="Card.TFrame")
+        row1.pack(fill="x")
 
-        self.clear_seen_btn = ttk.Button(
-            action_frame, text="清除 seen_ids.txt", command=self.clear_seen_ids
-        )
-        self.clear_seen_btn.pack(side="left")
+        ttk.Checkbutton(
+            row1, text="抓取完整內文", style="Card.TCheckbutton", variable=self.fetch_body_var
+        ).pack(side="left", padx=(0, 16))
+        ttk.Checkbutton(
+            row1, text="跳過已抓過的信 (seen_ids)", style="Card.TCheckbutton", variable=self.skip_seen_var
+        ).pack(side="left", padx=(0, 16))
+        ttk.Checkbutton(
+            row1, text="抓取後自動覆寫 email.csv", style="Card.TCheckbutton", variable=self.auto_save_var
+        ).pack(side="left", padx=(0, 16))
+        ttk.Checkbutton(
+            row1, text="抓取後自動分類 (predict.py)", style="Card.TCheckbutton", variable=self.auto_classify_var
+        ).pack(side="left")
 
-        # 第三列：分類篩選與關鍵字篩選
-        filter_frame = ttk.Frame(self.root)
-        filter_frame.pack(fill="x", padx=10, pady=(0, 6))
+        # 4. 篩選與搜尋列
+        filters = ttk.Frame(self.root, padding=(18, 4, 18, 6))
+        filters.pack(fill="x")
 
-        ttk.Label(filter_frame, text="分類篩選:").pack(side="left", padx=(0, 6))
-        for opt in LABEL_FILTER_OPTIONS:
+        ttk.Label(filters, text="分類篩選", style="Stats.TLabel").pack(side="left", padx=(0, 8))
+        for value, text in LABEL_FILTER_OPTIONS:
             ttk.Radiobutton(
-                filter_frame,
-                text=opt,
-                value=opt,
+                filters,
+                text=text,
+                value=value,
                 variable=self.label_filter_var,
             ).pack(side="left", padx=(0, 8))
 
-        ttk.Label(filter_frame, textvariable=self.count_var).pack(
-            side="right", padx=(8, 0)
-        )
+        ttk.Label(filters, textvariable=self.count_var, style="Stats.TLabel").pack(side="right", padx=(10, 0))
         ttk.Button(
-            filter_frame, text="清除", width=5, command=lambda: self.filter_var.set("")
-        ).pack(side="right", padx=(4, 0))
-        ttk.Entry(filter_frame, textvariable=self.filter_var, width=22).pack(
-            side="right"
-        )
-        ttk.Label(filter_frame, text="關鍵字:").pack(side="right", padx=(0, 4))
+            filters, text="清除", style="Soft.TButton", width=5, command=lambda: self.filter_var.set("")
+        ).pack(side="right", padx=(6, 0))
+        ttk.Entry(filters, textvariable=self.filter_var, width=20).pack(side="right")
+        ttk.Label(filters, text="搜尋", style="Stats.TLabel").pack(side="right", padx=(0, 6))
 
-        # 主畫面：上下分割
+        # 5. 主分割區：上方信件清單、下方分頁詳情
         paned = ttk.PanedWindow(self.root, orient="vertical")
-        paned.pack(fill="both", expand=True, padx=10, pady=(0, 6))
+        paned.pack(fill="both", expand=True, padx=16, pady=(0, 8))
 
-        # 上半部：信件清單
-        list_frame = ttk.LabelFrame(paned, text="信件清單（點擊標題可排序）", padding=4)
-        list_frame.rowconfigure(1, weight=1)
-        list_frame.columnconfigure(0, weight=1)
-
-        ttk.Label(list_frame, textvariable=self.summary_var, anchor="w").grid(
-            row=0, column=0, columnspan=2, sticky="ew", padx=2, pady=(0, 4)
-        )
+        table_border = tk.Frame(paned, bg=BORDER_SUBTLE, padx=1, pady=1)
+        table = ttk.Frame(table_border, style="Card.TFrame")
+        table.pack(fill="both", expand=True)
+        table.rowconfigure(0, weight=1)
+        table.columnconfigure(0, weight=1)
 
         col_ids = [c[0] for c in self.col_specs]
         self.tree = ttk.Treeview(
-            list_frame, columns=col_ids, show="headings", selectmode="browse"
+            table, columns=col_ids, show="headings", selectmode="browse"
         )
         for col_id, title, width, anchor in self.col_specs:
             self.tree.heading(
@@ -629,84 +877,141 @@ class EmailFetcherGUI:
             self.tree.column(
                 col_id,
                 width=width,
+                minwidth=70,
                 anchor=anchor,
                 stretch=(col_id == "subject"),
             )
 
-        self.tree.tag_configure("urgent", background="#FDECEC", foreground="#9B1C1C")
-        self.tree.tag_configure("normal", background="#FEF7E0", foreground="#8A5A00")
-        self.tree.tag_configure("low", background="#EEF6EE", foreground="#2D6A35")
-        self.tree.tag_configure("unclassified", background="#FFFFFF", foreground="#555555")
-        self.tree.tag_configure("other", background="#EEF2FF", foreground="#3730A3")
+        for tag, (bg, fg) in COLORS.items():
+            self.tree.tag_configure(tag, background=bg, foreground=fg)
 
-        y_scroll = ttk.Scrollbar(list_frame, orient="vertical", command=self.tree.yview)
-        x_scroll = ttk.Scrollbar(list_frame, orient="horizontal", command=self.tree.xview)
+        y_scroll = ttk.Scrollbar(table, orient="vertical", command=self.tree.yview)
+        x_scroll = ttk.Scrollbar(table, orient="horizontal", command=self.tree.xview)
         self.tree.configure(yscrollcommand=y_scroll.set, xscrollcommand=x_scroll.set)
 
-        self.tree.grid(row=1, column=0, sticky="nsew")
-        y_scroll.grid(row=1, column=1, sticky="ns")
-        x_scroll.grid(row=2, column=0, sticky="ew")
+        self.tree.grid(row=0, column=0, sticky="nsew")
+        y_scroll.grid(row=0, column=1, sticky="ns")
+        x_scroll.grid(row=1, column=0, sticky="ew")
         self.tree.bind("<<TreeviewSelect>>", self._on_select_row)
 
-        paned.add(list_frame, weight=3)
+        paned.add(table_border, weight=3)
 
-        # 下半部：信件詳情 / 全部欄位 / 分類紀錄
+        # 下半部：信件詳情 / 全部欄位 / 分類執行紀錄
         self.detail_nb = ttk.Notebook(paned)
 
-        preview_frame = ttk.Frame(self.detail_nb, padding=4)
+        preview_border = tk.Frame(self.detail_nb, bg=BORDER_SUBTLE, padx=1, pady=1)
+        preview_frame = ttk.Frame(preview_border, style="Card.TFrame")
+        preview_frame.pack(fill="both", expand=True)
+
         self.detail_text = scrolledtext.ScrolledText(
-            preview_frame, wrap="word", state="disabled", height=12
+            preview_frame,
+            wrap="word",
+            state="disabled",
+            height=9,
+            bg=BG_CARD,
+            fg=FG_PRIMARY,
+            font=self.detail_font,
+            relief="flat",
+            borderwidth=0,
+            padx=14,
+            pady=10,
+            spacing1=2,
+            spacing3=2,
         )
         self.detail_text.pack(fill="both", expand=True)
-        self.detail_nb.add(preview_frame, text="信件詳情")
+        self.detail_text.tag_configure(
+            "meta_key", foreground=FG_MUTED, font=(self.font_family, -14, "bold")
+        )
+        self.detail_text.tag_configure(
+            "section", foreground=BG_HEADER, font=(self.font_family, -14, "bold")
+        )
+        for tag, (bg, fg) in COLORS.items():
+            badge_bg = "#F1F5F9" if tag == "unclassified" else bg
+            self.detail_text.tag_configure(
+                f"badge_{tag}",
+                background=badge_bg,
+                foreground=fg,
+                font=(self.font_family, -14, "bold"),
+            )
+        self.detail_nb.add(preview_border, text="信件詳情")
 
-        raw_frame = ttk.Frame(self.detail_nb, padding=4)
+        raw_border = tk.Frame(self.detail_nb, bg=BORDER_SUBTLE, padx=1, pady=1)
+        raw_frame = ttk.Frame(raw_border, style="Card.TFrame")
+        raw_frame.pack(fill="both", expand=True)
         raw_frame.rowconfigure(0, weight=1)
         raw_frame.columnconfigure(0, weight=1)
 
         self.raw_tree = ttk.Treeview(
-            raw_frame, columns=("field", "value"), show="headings", selectmode="browse"
+            raw_frame,
+            columns=("field", "value"),
+            show="headings",
+            selectmode="browse",
+            style="Raw.Treeview",
         )
         self.raw_tree.heading("field", text="欄位")
         self.raw_tree.heading("value", text="內容")
-        self.raw_tree.column("field", width=130, anchor="w", stretch=False)
-        self.raw_tree.column("value", width=860, anchor="w", stretch=True)
+        self.raw_tree.column("field", width=150, anchor="w", stretch=False)
+        self.raw_tree.column("value", width=900, anchor="w", stretch=True)
+        self.raw_tree.tag_configure("even", background=BG_CARD)
+        self.raw_tree.tag_configure("odd", background="#F8FAFC")
 
         raw_y = ttk.Scrollbar(raw_frame, orient="vertical", command=self.raw_tree.yview)
         self.raw_tree.configure(yscrollcommand=raw_y.set)
         self.raw_tree.grid(row=0, column=0, sticky="nsew")
         raw_y.grid(row=0, column=1, sticky="ns")
-        self.detail_nb.add(raw_frame, text="全部欄位 (CSV)")
+        self.detail_nb.add(raw_border, text="全部欄位 (CSV)")
 
-        self.log_frame = ttk.Frame(self.detail_nb, padding=4)
+        self.log_frame = tk.Frame(self.detail_nb, bg=BORDER_SUBTLE, padx=1, pady=1)
+        log_inner = ttk.Frame(self.log_frame, style="Card.TFrame")
+        log_inner.pack(fill="both", expand=True)
         self.log_text = scrolledtext.ScrolledText(
-            self.log_frame, wrap="word", state="disabled", height=12
+            log_inner,
+            wrap="word",
+            state="disabled",
+            height=9,
+            bg=BG_CARD,
+            fg=FG_PRIMARY,
+            font=(self.font_family, -14),
+            relief="flat",
+            borderwidth=0,
+            padx=14,
+            pady=10,
         )
         self.log_text.pack(fill="both", expand=True)
         self.detail_nb.add(self.log_frame, text="分類執行紀錄")
 
         paned.add(self.detail_nb, weight=2)
 
-        # 狀態列
-        status_frame = ttk.Frame(self.root)
-        status_frame.pack(fill="x", padx=10, pady=(0, 8))
+        # 6. 底部狀態列
+        footer = ttk.Frame(self.root, style="Footer.TFrame", padding=(18, 7))
+        footer.pack(fill="x")
 
-        ttk.Label(status_frame, textvariable=self.status_var, anchor="w").pack(
+        ttk.Label(footer, textvariable=self.status_var, style="Footer.TLabel", anchor="w").pack(
             side="left", fill="x", expand=True
         )
         self.progress = ttk.Progressbar(
-            status_frame, mode="indeterminate", length=180
+            footer,
+            mode="indeterminate",
+            length=190,
+            style="Accent.Horizontal.TProgressbar",
         )
-        self.progress.pack(side="right", padx=(8, 0))
+        self.progress.pack(side="right", padx=(12, 0))
+
+    def _set_note(self, text, is_warn=False):
+        self.note_var.set(text)
+        self.note_label.configure(style="Warn.TLabel" if is_warn else "Muted.TLabel")
 
     def _set_busy(self, busy):
         self.is_busy = busy
         state = "disabled" if busy else "normal"
-        self.fetch_btn.configure(state=state)
-        self.classify_btn.configure(state=state)
-        self.load_btn.configure(state=state)
-        self.save_btn.configure(state=state)
-        self.clear_seen_btn.configure(state=state)
+        for btn in (
+            self.fetch_btn,
+            self.classify_btn,
+            self.load_btn,
+            self.save_btn,
+            self.clear_seen_btn,
+        ):
+            btn.configure(state=state)
         self.source_combo.configure(state="disabled" if busy else "readonly")
         if busy:
             self.progress.start(10)
@@ -716,7 +1021,7 @@ class EmailFetcherGUI:
     def _append_log(self, title, text):
         ts = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
         body = (text or "").strip() or "（無輸出內容）"
-        block = f"[{ts}] {title}\n{body}\n" + "-" * 50 + "\n"
+        block = f"[{ts}] {title}\n{body}\n" + "─" * 52 + "\n"
         self.log_text.configure(state="normal")
         self.log_text.insert("1.0", block)
         self.log_text.configure(state="disabled")
@@ -742,7 +1047,7 @@ class EmailFetcherGUI:
         auto_classify = self.auto_classify_var.get()
 
         self._set_busy(True)
-        self.status_var.set("正在連線 Gmail API...")
+        self.status_var.set("正在連線 Gmail API…")
 
         worker = threading.Thread(
             target=self._fetch_worker,
@@ -757,7 +1062,7 @@ class EmailFetcherGUI:
         try:
             status_cb = lambda msg: self.ui_queue.put(("status", msg))
             service = get_service(status_cb=status_cb)
-            status_cb("開始搜尋信件...")
+            status_cb("開始搜尋信件…")
             rows = fetch_messages(
                 service,
                 max_results=max_results,
@@ -773,13 +1078,13 @@ class EmailFetcherGUI:
                     f"沒有抓到符合條件的信件，未覆蓋 email.csv"
                     f"（seen_ids 目前共 {seen_cnt} 筆）。"
                 )
-                self.ui_queue.put(("fetch_done", None, note, "", "", None))
+                self.ui_queue.put(("fetch_done", None, note, "", "", None, None, None))
                 return
 
             if auto_save:
                 save_rows_to_csv(rows, EMAIL_OUTPUT, columns=BASE_COLUMNS)
                 if auto_classify:
-                    status_cb("正在執行 predict.py 進行分類...")
+                    status_cb("正在執行 predict.py 進行分類…")
                     try:
                         pred_log = run_predict_script()
                         pred_rows = (
@@ -798,6 +1103,8 @@ class EmailFetcherGUI:
                             pred_log,
                             "",
                             SOURCE_OPTIONS[1][0],
+                            PREDICTIONS_OUTPUT,
+                            PREDICTIONS_OUTPUT.name,
                         ))
                     except Exception as pred_exc:
                         err = str(pred_exc)
@@ -812,6 +1119,8 @@ class EmailFetcherGUI:
                             err,
                             err,
                             SOURCE_OPTIONS[0][0],
+                            EMAIL_OUTPUT,
+                            EMAIL_OUTPUT.name,
                         ))
                 else:
                     note = (
@@ -825,6 +1134,8 @@ class EmailFetcherGUI:
                         "",
                         "",
                         SOURCE_OPTIONS[0][0],
+                        EMAIL_OUTPUT,
+                        EMAIL_OUTPUT.name,
                     ))
             else:
                 extra = (
@@ -840,6 +1151,8 @@ class EmailFetcherGUI:
                     "",
                     "",
                     None,
+                    None,
+                    "本次抓取（未存檔）",
                 ))
         except Exception as exc:
             self.ui_queue.put(("error", "抓取失敗", str(exc), ""))
@@ -871,7 +1184,7 @@ class EmailFetcherGUI:
             return
 
         self._set_busy(True)
-        self.status_var.set("正在執行 predict.py 進行分類...")
+        self.status_var.set("正在執行 predict.py 進行分類…")
 
         worker = threading.Thread(target=self._classify_worker, daemon=True)
         worker.start()
@@ -891,6 +1204,8 @@ class EmailFetcherGUI:
                 note,
                 pred_log,
                 SOURCE_OPTIONS[1][0],
+                PREDICTIONS_OUTPUT,
+                PREDICTIONS_OUTPUT.name,
             ))
         except Exception as exc:
             self.ui_queue.put(("error", "分類失敗", str(exc), str(exc)))
@@ -903,12 +1218,15 @@ class EmailFetcherGUI:
                 if kind == "status":
                     self.status_var.set(event[1])
                 elif kind == "fetch_done":
-                    _, rows, note, log_text, warn_msg, src_label = event
+                    _, rows, note, log_text, warn_msg, src_label, src_path, src_name = event
                     self._set_busy(False)
                     if rows is not None:
                         self.all_rows = rows
                         if src_label:
                             self.source_var.set(src_label)
+                        self.current_source_path = src_path
+                        if src_name:
+                            self.current_source_label = src_name
                         self._refresh_tree()
                     if log_text:
                         title = "自動分類失敗" if warn_msg else "抓取後自動分類 (predict.py)"
@@ -918,11 +1236,13 @@ class EmailFetcherGUI:
                         self.detail_nb.select(self.log_frame)
                         messagebox.showwarning("自動分類失敗", warn_msg, parent=self.root)
                 elif kind == "classify_done":
-                    _, rows, note, log_text, src_label = event
+                    _, rows, note, log_text, src_label, src_path, src_name = event
                     self._set_busy(False)
                     self.all_rows = rows
                     if src_label:
                         self.source_var.set(src_label)
+                    self.current_source_path = src_path
+                    self.current_source_label = src_name
                     self._refresh_tree()
                     self._append_log("手動執行分類 (predict.py)", log_text)
                     self.status_var.set(note)
@@ -937,7 +1257,7 @@ class EmailFetcherGUI:
         except queue.Empty:
             pass
         finally:
-            self.root.after(100, self._poll_queue)
+            self.root.after(80, self._poll_queue)
 
     def load_selected_source(self, silent=False):
         selected_name = self.source_var.get()
@@ -955,14 +1275,15 @@ class EmailFetcherGUI:
                     f"（seen_ids 共 {seen_cnt} 筆）。"
                 )
             else:
-                self.status_var.set(
-                    f"尚未找到 {path}（請先執行分類產生此檔案）。"
-                )
+                self.status_var.set(f"尚未找到 {path}（請先執行分類產生此檔案）。")
+            self._update_summary()
             if not silent:
                 messagebox.showinfo("找不到檔案", f"找不到 {path}", parent=self.root)
             return
 
         try:
+            self.current_source_path = path
+            self.current_source_label = path.name
             if merge_preds:
                 base_rows = _load_csv_rows(path, columns=BASE_COLUMNS)
                 self.all_rows, matched = _attach_predictions(base_rows)
@@ -974,9 +1295,7 @@ class EmailFetcherGUI:
             else:
                 self.all_rows = _load_csv_rows(path, columns=ALL_COLUMNS)
                 self._refresh_tree()
-                self.status_var.set(
-                    f"已載入 {len(self.all_rows)} 封自 {path}。"
-                )
+                self.status_var.set(f"已載入 {len(self.all_rows)} 封自 {path}。")
         except Exception as exc:
             self.status_var.set(f"讀取 CSV 失敗：{exc}")
             if not silent:
@@ -1014,9 +1333,7 @@ class EmailFetcherGUI:
 
     def clear_seen_ids(self):
         if not SEEN_IDS_FILE.exists():
-            messagebox.showinfo(
-                "無紀錄檔", "目前沒有 seen_ids.txt。", parent=self.root
-            )
+            messagebox.showinfo("無紀錄檔", "目前沒有 seen_ids.txt。", parent=self.root)
             return
 
         confirmed = messagebox.askyesno(
@@ -1028,29 +1345,49 @@ class EmailFetcherGUI:
             return
 
         SEEN_IDS_FILE.unlink(missing_ok=True)
+        self._update_summary()
         self.status_var.set("已清除 seen_ids.txt（目前紀錄 0 筆）。")
 
     def _update_summary(self):
-        if not self.all_rows:
-            self.summary_var.set("分類統計：尚無資料")
+        seen_cnt = _count_seen_ids()
+        total = len(self.all_rows)
+        if not total:
+            self.source_title_var.set(f"{self.current_source_label} · 0 封")
+            self.stats_var.set("尚無信件資料")
+            self.highlight_var.set("—")
+            self._set_note(f"seen_ids.txt 目前紀錄 {seen_cnt} 筆（取消勾選「跳過已抓過的信」可重新抓信而不改動紀錄）。", is_warn=False)
             return
 
         counts = {"urgent": 0, "normal": 0, "low": 0, "unclassified": 0, "other": 0}
         for r in self.all_rows:
-            tag = _row_label_tag(r.get("predicted_label", ""))
-            counts[tag] += 1
+            counts[_row_label_tag(r.get("predicted_label", ""))] += 1
 
-        parts = [
-            f"總計 {len(self.all_rows)}",
-            f"urgent: {counts['urgent']}",
-            f"normal: {counts['normal']}",
-            f"low: {counts['low']}",
-        ]
+        self.source_title_var.set(f"{self.current_source_label} · {total} 封")
+        parts = [f"{LABELS[k]} {counts[k]}" for k in ("urgent", "normal", "low")]
         if counts["unclassified"] > 0:
-            parts.append(f"未分類: {counts['unclassified']}")
+            parts.append(f"未分類 {counts['unclassified']}")
         if counts["other"] > 0:
-            parts.append(f"其他: {counts['other']}")
-        self.summary_var.set("分類統計： " + "  ｜  ".join(parts))
+            parts.append(f"其他 {counts['other']}")
+        self.stats_var.set("預測分布   " + "   ｜   ".join(parts))
+
+        if self.current_source_path in (URGENT_OUTPUT, NORMAL_OUTPUT, LOW_OUTPUT):
+            self.highlight_var.set(f"累計 {total} 封")
+        elif counts["unclassified"] == total:
+            self.highlight_var.set(f"共 {total} 封（未分類）")
+        else:
+            self.highlight_var.set(f"緊急 {counts['urgent']} / 共 {total} 封")
+
+        if counts["unclassified"] > 0:
+            self._set_note(
+                f"提示：目前有 {counts['unclassified']} 封尚未分類，可點擊上方「執行分類」呼叫 predict.py。"
+                f"（seen_ids.txt 紀錄 {seen_cnt} 筆）",
+                is_warn=True,
+            )
+        else:
+            self._set_note(
+                f"seen_ids.txt 目前紀錄 {seen_cnt} 筆 · email.csv 維持原始 11 欄不寫入分類結果。",
+                is_warn=False,
+            )
 
     def _sort_by(self, col):
         if self.sort_col == col:
@@ -1070,24 +1407,27 @@ class EmailFetcherGUI:
 
     def _refresh_tree(self):
         label_filter = self.label_filter_var.get()
-        keyword = self.filter_var.get().strip().lower()
+        keyword = self.filter_var.get().strip().casefold()
 
         visible = []
         for r in self.all_rows:
             raw_label = r.get("predicted_label", "").strip()
             if label_filter == "未分類" and raw_label != "":
                 continue
-            if label_filter in ("urgent", "normal", "low") and raw_label != label_filter:
+            if label_filter in LABELS and raw_label != label_filter:
                 continue
 
-            if keyword and not any(
-                keyword in str(r.get(k, "")).lower()
-                for k in (
-                    "sender", "from", "subject", "body",
-                    "snippet", "labels", "predicted_label",
-                )
-            ):
-                continue
+            if keyword:
+                zh_label = LABELS.get(raw_label, "")
+                haystack_fields = [
+                    r.get(k, "")
+                    for k in (
+                        "sender", "from", "subject", "body",
+                        "snippet", "labels", "predicted_label",
+                    )
+                ] + [zh_label]
+                if not any(keyword in str(val).casefold() for val in haystack_fields):
+                    continue
             visible.append(r)
 
         if self.sort_col:
@@ -1108,18 +1448,17 @@ class EmailFetcherGUI:
                 )
             else:
                 visible.sort(
-                    key=lambda r: str(r.get(self.sort_col, "")).lower(),
+                    key=lambda r: str(r.get(self.sort_col, "")).casefold(),
                     reverse=self.sort_reverse,
                 )
 
-        for item in self.tree.get_children():
-            self.tree.delete(item)
+        self.tree.delete(*self.tree.get_children())
         self.item_to_row.clear()
 
         for row in visible:
             raw_label = row.get("predicted_label", "").strip()
-            display_label = raw_label if raw_label else "未分類"
-            display_conf = _format_confidence(row.get("confidence", ""))
+            display_label = _display_label_short(raw_label)
+            display_conf = _format_confidence_percent(row.get("confidence", ""))
             tag = _row_label_tag(raw_label)
 
             iid = self.tree.insert(
@@ -1159,42 +1498,57 @@ class EmailFetcherGUI:
         self.detail_text.configure(state="normal")
         self.detail_text.delete("1.0", "end")
         self.detail_text.configure(state="disabled")
-        for item in self.raw_tree.get_children():
-            self.raw_tree.delete(item)
+        self.raw_tree.delete(*self.raw_tree.get_children())
+
+    def _insert_kv(self, key, value, val_tag=None):
+        self.detail_text.insert("end", f"{key}：", "meta_key")
+        if val_tag:
+            self.detail_text.insert("end", value, val_tag)
+        else:
+            self.detail_text.insert("end", value)
 
     def _show_row_detail(self, row):
         raw_label = row.get("predicted_label", "").strip()
-        display_label = raw_label if raw_label else "未分類"
-        display_conf = _format_confidence(row.get("confidence", "")) or "—"
+        tag = _row_label_tag(raw_label)
+        label_text = (
+            f" {LABELS[raw_label]} ({raw_label}) "
+            if raw_label in LABELS
+            else (f" {raw_label} " if raw_label else " 未分類 ")
+        )
+        conf_text = _format_confidence_detail(row.get("confidence", ""))
 
-        lines = [
-            f"分類結果：{display_label}  |  信心分數：{display_conf}",
-            f"寄件者：{row.get('sender', '')}",
-            f"原始 From：{row.get('from', '')}",
-            f"收件者：{row.get('to', '')}",
-            f"主旨：{row.get('subject', '')}",
-            f"日期：{row.get('date', '')}",
-            f"Gmail 標籤：{row.get('labels', '')}",
-            f"ID：{row.get('id', '')}  |  Thread ID：{row.get('thread_id', '')}",
-            "",
-            "=== message（清理與截取後，供模型輸入） ===",
-            row.get("message", ""),
-            "",
-            "=== snippet（Gmail 摘要） ===",
-            row.get("snippet", ""),
-            "",
-            "=== body（完整清理後內文） ===",
-            row.get("body", "") or "（未抓取內文或無內文內容）",
-        ]
         self.detail_text.configure(state="normal")
         self.detail_text.delete("1.0", "end")
-        self.detail_text.insert("1.0", "\n".join(lines))
+
+        self._insert_kv("分類結果", label_text, f"badge_{tag}")
+        self.detail_text.insert("end", "    ")
+        self._insert_kv("信心分數", f"{conf_text}\n")
+
+        self._insert_kv("寄件者", f"{row.get('sender', '')}\n")
+        self._insert_kv("原始 From", f"{row.get('from', '')}\n")
+        self._insert_kv("收件者", f"{row.get('to', '')}\n")
+        self._insert_kv("主旨", f"{row.get('subject', '')}\n")
+        self._insert_kv("日期", f"{row.get('date', '')}\n")
+        self._insert_kv("Gmail 標籤", f"{row.get('labels', '')}\n")
+        self._insert_kv("ID", f"{row.get('id', '')}    ")
+        self._insert_kv("Thread ID", f"{row.get('thread_id', '')}\n\n")
+
+        self.detail_text.insert("end", "message（清理與截取後，供模型輸入）\n", "section")
+        self.detail_text.insert("end", f"{row.get('message', '')}\n\n")
+
+        self.detail_text.insert("end", "snippet（Gmail 摘要）\n", "section")
+        self.detail_text.insert("end", f"{row.get('snippet', '')}\n\n")
+
+        self.detail_text.insert("end", "body（完整清理後內文）\n", "section")
+        self.detail_text.insert("end", row.get("body", "") or "（未抓取內文或無內文內容）")
+
+        self.detail_text.yview_moveto(0)
         self.detail_text.configure(state="disabled")
 
-        for item in self.raw_tree.get_children():
-            self.raw_tree.delete(item)
-        for col in ALL_COLUMNS:
-            self.raw_tree.insert("", "end", values=(col, row.get(col, "")))
+        self.raw_tree.delete(*self.raw_tree.get_children())
+        for idx, col in enumerate(ALL_COLUMNS):
+            stripe = "even" if idx % 2 == 0 else "odd"
+            self.raw_tree.insert("", "end", values=(col, row.get(col, "")), tags=(stripe,))
 
 
 def main():
