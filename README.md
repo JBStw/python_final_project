@@ -13,7 +13,7 @@
 
 demo版<br>
 ```bash
-python -m pip install pandas joblib scikit-learn
+python -m pip install pandas joblib scikit-learn PyQt5
 ```
 
 machine_learning資料夾<br>
