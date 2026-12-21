@@ -13,7 +13,8 @@ evaluate.py —— B2 評估與比較（放在 machine_learning/ 資料夾，和
   sgd_full   train.py 的架構（sender + message），用 train.csv 重新訓練
   ours       已存的模型檔 model/label_model.joblib（實際上線的那個）
 
-輸出到 results/：results.json、summary.md、errors.csv、confusion_matrix.png、model_comparison.png
+輸出到 results/：results.json、summary.md、errors.csv、confusion_matrix.png、
+  model_comparison.png（完整 7 根）、model_comparison_simple.png（簡報用 4 根）
 
 用法（在 machine_learning/ 底下）：
   python evaluate.py
@@ -321,6 +322,39 @@ def save_plots(results: dict, primary: str, out_dir: Path):
     ax.set_ylim(0, 1.05); ax.legend()
     ax.set_title("模型比較（同一份測試集）" if zh else "Model comparison (same test set)")
     fig.tight_layout(); fig.savefig(out_dir / "model_comparison.png", dpi=150); plt.close(fig)
+
+    save_simple_plot(results, primary, out_dir, zh, plt)
+
+
+def save_simple_plot(results: dict, primary: str, out_dir: Path, zh: bool, plt):
+    """簡報用簡化版：只留 4 根柱子、只看 accuracy，我們的模型用深色標出。"""
+    picks = [("majority", "隨便猜\n(永遠猜最多的類別)" if zh else "Always guess\nmajority class"),
+             ("rules", "關鍵字規則" if zh else "Keyword rules"),
+             ("tfidf_s", "TF-IDF + LR\n(另一種常見做法)" if zh else "TF-IDF + LR\n(alternative)"),
+             (primary, "我們的模型" if zh else "Our model")]
+    picks = [(k, name) for k, name in picks if k in results["models"]]
+    n = results["data"]["n_test"]
+    acc = np.array([results["models"][k]["accuracy"] for k, _ in picks])
+    lo = np.array([results["models"][k]["accuracy_ci"][0] for k, _ in picks])
+    hi = np.array([results["models"][k]["accuracy_ci"][1] for k, _ in picks])
+    colors = ["#B8BEC9"] * (len(picks) - 1) + ["#1F3A5F"]
+
+    fig, ax = plt.subplots(figsize=(7.5, 4.6))
+    x = np.arange(len(picks))
+    ax.bar(x, acc, 0.55, color=colors, yerr=[acc - lo, hi - acc], capsize=5,
+           error_kw={"elinewidth": 1.5, "ecolor": "#333333"})
+    for xi, a, h in zip(x, acc, hi):
+        ax.text(xi, h + 0.02, f"{a:.0%}\n({int(round(a * n))}/{n})", ha="center", va="bottom", fontsize=11)
+    ax.set_xticks(x); ax.set_xticklabels([name for _, name in picks], fontsize=11)
+    ax.set_ylim(0, 1.15); ax.set_yticks([0, 0.2, 0.4, 0.6, 0.8, 1.0])
+    ax.set_yticklabels(["0%", "20%", "40%", "60%", "80%", "100%"])
+    ax.set_ylabel("準確率" if zh else "Accuracy")
+    ax.set_title("各種做法的準確率（同一份測試集）" if zh else "Accuracy by method (same test set)", fontsize=13)
+    ax.text(0.01, 0.98, "黑線：95% 信賴區間（真實準確率可能落在的範圍）" if zh else "Black line: 95% CI",
+            transform=ax.transAxes, ha="left", va="top", fontsize=9, color="#555555")
+    for side in ("top", "right"):
+        ax.spines[side].set_visible(False)
+    fig.tight_layout(); fig.savefig(out_dir / "model_comparison_simple.png", dpi=200); plt.close(fig)
 
 
 def write_summary_md(results: dict, primary: str, out_dir: Path):
